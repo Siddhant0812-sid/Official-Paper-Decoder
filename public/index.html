@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Official Paper Decoder — Pune / Maharashtra</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="badge-civic">Pune &amp; Maharashtra Civic Assistant</span>
+        <h1>Official Paper Decoder</h1>
+        <p class="subtitle">From confusing notice to clear next step — in Marathi or Hindi</p>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Select output language">
+        <button type="button" class="lang-btn active" data-lang="mr">मराठी</button>
+        <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="card upload-card">
+      <div class="privacy-pill">
+        🔒 Photos are processed in memory only and never stored. Aadhaar &amp; PAN are automatically masked.
+      </div>
+
+      <form id="decodeForm">
+        <label class="dropzone" for="docInput" id="dropzone">
+          <input
+            id="docInput"
+            name="document"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+            capture="environment"
+          />
+          <div class="dropzone-icon">📄</div>
+          <div class="dropzone-title" id="dropzoneTitle">
+            Take a photo or upload a notice (Property Tax, e-Challan, 7/12)
+          </div>
+          <div class="dropzone-hint">JPG, PNG, or WebP • Max 10 MB</div>
+          <img id="previewImg" class="preview-img hidden" alt="Uploaded document preview" />
+        </label>
+
+        <div class="actions-row">
+          <button type="submit" id="decodeBtn" class="btn-primary">
+            Decode Document
+          </button>
+          <button type="button" id="sampleBtn" class="btn-secondary">
+            Try Sample Notice
+          </button>
+        </div>
+      </form>
+
+      <div id="statusBox" class="status-box hidden" role="status"></div>
+    </section>
+
+    <section id="resultsSection" class="results-section hidden">
+      <div class="card result-header-card">
+        <div class="result-meta">
+          <span id="docTypeBadge" class="badge-type"></span>
+          <span id="confidenceBadge" class="badge-confidence"></span>
+        </div>
+        <h2 id="summaryTitle">Plain-Language Summary</h2>
+        <p id="summaryText" class="summary-text"></p>
+
+        <div id="unclearBox" class="alert-warning hidden">
+          <strong>Unclear / Missing Fields:</strong>
+          <span id="unclearList"></span>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h3>Key Details</h3>
+          <dl class="kv-list" id="keyFieldsList"></dl>
+        </div>
+
+        <div class="card">
+          <h3>Deadline &amp; Penalty</h3>
+          <div class="source-block">
+            <div class="source-row">
+              <strong>Deadline:</strong>
+              <span id="deadlineDate"></span>
+              <span id="deadlineSource" class="source-tag"></span>
+            </div>
+            <div class="source-row">
+              <strong>Penalty / Consequence:</strong>
+              <p id="penaltyDesc"></p>
+              <span id="penaltySource" class="source-tag"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <h3>What To Do Next</h3>
+          <ol id="nextStepsList" class="step-list"></ol>
+        </div>
+
+        <div class="card">
+          <h3>Where To Go &amp; What To Carry</h3>
+          <p class="office-name" id="officeName"></p>
+          <p class="office-link-wrap">
+            Official Portal:
+            <a id="officeLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </p>
+          <h4>Documents to Carry</h4>
+          <ul id="docsList" class="docs-list"></ul>
+        </div>
+      </div>
+
+      <div class="card verify-card">
+        <strong>Verification Note:</strong>
+        <span id="verifyNote"></span>
+      </div>
+
+      <div class="card escalation-card">
+        <div class="escalation-header">
+          <div>
+            <h3>Need to dispute or ask for details?</h3>
+            <p id="grievanceSuggestion" class="muted"></p>
+          </div>
+          <div class="escalation-type">
+            <label><input type="radio" name="appType" value="grievance" checked /> Grievance</label>
+            <label><input type="radio" name="appType" value="rti" /> RTI</label>
+          </div>
+        </div>
+
+        <div class="voice-box">
+          <label for="voiceNote">Explain your issue (speak in Marathi/Hindi or type):</label>
+          <div class="voice-input-row">
+            <textarea
+              id="voiceNote"
+              rows="3"
+              placeholder="E.g., I already paid this property tax last month, or my vehicle was not at this location..."
+            ></textarea>
+            <button type="button" id="micBtn" class="btn-mic" title="Speak in Marathi or Hindi">
+              🎙️ Speak
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="draftGrievanceBtn" class="btn-primary">
+          Draft Grievance / RTI
+        </button>
+
+        <div id="grievanceResult" class="grievance-result hidden">
+          <div class="grievance-head">
+            <strong id="grievanceSubject"></strong>
+            <button type="button" id="copyDraftBtn" class="btn-secondary btn-sm">Copy Draft</button>
+          </div>
+          <p class="muted" id="grievanceAddressedTo"></p>
+          <pre id="grievanceDraftText" class="draft-pre"></pre>
+          <p class="muted" id="grievanceChannel"></p>
+          <p class="verify-small" id="grievanceVerify"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Official Paper Decoder • Grounded in verified Pune/Maharashtra civic rules (`rules.json`).
+        Not legal advice — always verify with the concerned office.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

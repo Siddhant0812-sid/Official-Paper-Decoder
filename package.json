@@ -1,0 +1,21 @@
+{
+  "name": "official-paper-decoder",
+  "version": "1.0.0",
+  "description": "Civic-tech web app for Pune/Maharashtra citizens to decode official notices (Property Tax, e-Challan, 7/12 Extract) into Marathi/Hindi action plans using Gemini and grounded rules.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "eval": "node scripts/evaluate.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.5.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

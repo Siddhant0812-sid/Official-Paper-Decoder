@@ -1,0 +1,104 @@
+{
+  "property_tax_notice": {
+    "doc_type_label": {
+      "en": "PMC Property Tax Notice / Bill",
+      "mr": "पुणे महानगरपालिका मालमत्ता कर नोटीस / बिल",
+      "hi": "पुणे महानगरपालिका संपत्ति कर नोटिस / बिल"
+    },
+    "issuer": "Pune Municipal Corporation (PMC) — Property Tax Department",
+    "office": {
+      "name": "PMC Property Tax Department / Concerned Regional Ward Office (क्षेत्रीय कार्यालय)",
+      "portal": "https://propertytax.punecorporation.org/"
+    },
+    "documents_to_carry": [
+      "Copy of the Property Tax Notice / Bill showing Property ID (मिळकत क्रमांक)",
+      "Previous property tax payment receipt",
+      "Owner's ID proof (Aadhaar / PAN / Voter ID — masked when sharing)",
+      "Index II / Sale Deed / Society Share Certificate (if disputing assessment or ownership)"
+    ],
+    "penalty_rules": [
+      {
+        "text": "2% per month simple interest/penalty is typically levied on unpaid property tax dues after the due date under Maharashtra Municipal Corporations Act provisions; verify exact rebate/penalty window on the PMC portal.",
+        "source_url": "https://propertytax.punecorporation.org/"
+      },
+      {
+        "text": "Continued non-payment after demand/warrant notice can lead to attachment/seizure proceedings as stated on the notice.",
+        "source_url": "https://www.pmc.gov.in/"
+      }
+    ],
+    "common_next_steps": [
+      "Verify your Property ID (Section / Peth / Account No.) and arrears breakup on the official PMC Property Tax portal.",
+      "If the amount is correct, pay online via the PMC portal or at your nearest PMC Citizen Facilitation Centre (नागरी सुविधा केंद्र) before the due date.",
+      "If there is a billing error (wrong area, already paid, or rebate missing), submit a written objection with previous receipts at the PMC Ward Office."
+    ],
+    "last_verified": "2026-12-03"
+  },
+  "e_challan": {
+    "doc_type_label": {
+      "en": "Maharashtra / Pune Traffic e-Challan",
+      "mr": "महाराष्ट्र / पुणे वाहतूक ई-चलन",
+      "hi": "महाराष्ट्र / पुणे ट्रैफिक ई-चालान"
+    },
+    "issuer": "Maharashtra Traffic Police / Pune City Traffic Police",
+    "office": {
+      "name": "Pune Traffic Police e-Challan Grievance Cell / Regional Traffic Division",
+      "portal": "https://mahatrafficechallan.gov.in/"
+    },
+    "documents_to_carry": [
+      "e-Challan number or SMS/printout",
+      "Vehicle Registration Certificate (RC)",
+      "Driving Licence (DL) and valid Insurance/PUC",
+      "Supporting proof if disputing (e.g., vehicle location proof, sold vehicle transfer receipt, or photo mismatch)"
+    ],
+    "penalty_rules": [
+      {
+        "text": "Unpaid e-Challans may be forwarded to Lok Adalat or Virtual Court, and pending challans can block RTO services (fitness, NOC, ownership transfer).",
+        "source_url": "https://mahatrafficechallan.gov.in/"
+      },
+      {
+        "text": "Do not pay via unverified third-party links; verify the challan number and photo evidence only on the official MahaTraffic or Parivahan portal.",
+        "source_url": "https://echallan.parivahan.gov.in/"
+      }
+    ],
+    "common_next_steps": [
+      "Check the violation photo, date, time, and vehicle number on https://mahatrafficechallan.gov.in/.",
+      "If the violation is valid, pay online on the official MahaTraffic or Parivahan portal and download the receipt.",
+      "If the photo/vehicle is wrong or you were not at the location, raise a grievance on the MahaTraffic portal or visit the Pune Traffic Police Grievance Cell."
+    ],
+    "last_verified": "2026-12-03"
+  },
+  "land_record_7_12": {
+    "doc_type_label": {
+      "en": "7/12 Extract (Satbara Utara / सातबारा उतारा)",
+      "mr": "७/१२ उतारा (सातबारा उतारा)",
+      "hi": "७/१२ उतारा (सातबारा खतौनी)"
+    },
+    "issuer": "Revenue Department, Government of Maharashtra (Mahabhulekh)",
+    "office": {
+      "name": "Talathi Office (तलाठी कार्यालय) / Tehsildar Office (तहसीलदार कार्यालय) / Maha e-Seva Kendra",
+      "portal": "https://bhulekh.mahabhumi.gov.in/"
+    },
+    "documents_to_carry": [
+      "Survey Number / Gat Number (सर्व्हे नं. / गट नं.) and Village/Taluka/District details",
+      "Registered Sale Deed / Index II / Mutation Entry (फेरफार नं.) if requesting correction or mutation",
+      "Applicant's Aadhaar / Identity proof",
+      "Death certificate & heirship documents (वारसा नोंद) if updating legal heirs"
+    ],
+    "penalty_rules": [
+      {
+        "text": "A 7/12 extract itself is a land record (not a fine notice), but outdated entries, unrecorded loans/encumbrances (बोजा), or pending mutations (फेरफार) can block property sale, bank loans, or government schemes.",
+        "source_url": "https://bhulekh.mahabhumi.gov.in/"
+      },
+      {
+        "text": "For legal/bank use, obtain a digitally signed 7/12 extract via https://digitalsatbara.mahabhumi.gov.in/ (regular Bhulekh view is for information only).",
+        "source_url": "https://digitalsatbara.mahabhumi.gov.in/"
+      }
+    ],
+    "common_next_steps": [
+      "Check Village Form VII (ownership & rights) and Village Form XII (crop details), plus 'Other Rights' (इतर हक्क) for any bank loan/encumbrance.",
+      "Verify whether the copy is an informational Bhulekh printout or a digitally signed Satbara (required for official/bank work).",
+      "If a name, area, or loan entry needs updating or correction, apply for Mutation (फेरफार) or e-Hakka at the Talathi/Tehsildar office or through Aaple Sarkar."
+    ],
+    "last_verified": "2026-12-03"
+  }
+}

@@ -1,0 +1,178 @@
+[
+  {
+    "id": "pmc-pt-01",
+    "language": "mr",
+    "text": "PUNE MUNICIPAL CORPORATION - PROPERTY TAX DEPARTMENT\nNotice No: PMC/PT/2026/KOT-048192\nProperty ID: O/12/0456/00123 (Kothrud Ward Office)\nTax Amount Due: Rs. 8450\nDue Date: 2026-12-31\n2% per month penalty after due date.",
+    "expected": {
+      "doc_type": "property_tax_notice",
+      "amount_inr": 8450,
+      "due_date": "2026-12-31",
+      "office_url": "https://propertytax.punecorporation.org/"
+    }
+  },
+  {
+    "id": "pmc-pt-02",
+    "language": "hi",
+    "text": "पुणे महानगरपालिका - मिळकत कर विभाग (वारजे क्षेत्रीय कार्यालय)\nमांगणी नोटीस क्र.: PMC/PT/WAR/2026/11904\nमिळकत क्र.: W/05/1122/0041\nथकबाकी व चालू कर: रु. 14200\nअंतिम तारीख: 2026-12-15\nमुदतीनंतर दरमहा २% दंड आकारला जाईल.",
+    "expected": {
+      "doc_type": "property_tax_notice",
+      "amount_inr": 14200,
+      "due_date": "2026-12-15",
+      "office_url": "https://propertytax.punecorporation.org/"
+    }
+  },
+  {
+    "id": "pmc-pt-03",
+    "language": "mr",
+    "text": "PUNE MUNICIPAL CORPORATION - WARRANT / ATTACHMENT WARNING\nNotice No: PMC/PT/SHV/2026/7731\nProperty ID: S/03/0891/0009 (Shivajinagar Ward)\nTotal Arrears: Rs. 32600\nPay within 15 days of 2026-12-01 (Due Date: 2026-12-16) to avoid water disconnection and attachment.",
+    "expected": {
+      "doc_type": "property_tax_notice",
+      "amount_inr": 32600,
+      "due_date": "2026-12-16",
+      "office_url": "https://propertytax.punecorporation.org/"
+    }
+  },
+  {
+    "id": "pmc-pt-04",
+    "language": "hi",
+    "text": "PMC PROPERTY TAX BILL 2026-27\nProperty ID: A/09/0312/0055 (Aundh-Baner Ward)\nBill No: PMC/2026/AB-55120\nAmount Payable: Rs. 5900\nDue Date: 2027-01-10\n5% rebate available on general tax if paid before due date.",
+    "expected": {
+      "doc_type": "property_tax_notice",
+      "amount_inr": 5900,
+      "due_date": "2027-01-10",
+      "office_url": "https://propertytax.punecorporation.org/"
+    }
+  },
+  {
+    "id": "pmc-pt-05",
+    "language": "mr",
+    "text": "पुणे मनपा मालमत्ता कर देयक (हडपसर क्षेत्रीय कार्यालय)\nमिळकत क्र.: H/14/2201/0088\nदेयक क्र.: PMC/HAD/2026/9081\nरक्कम: रु. 11750\nअंतिम मुदत: 2026-12-25",
+    "expected": {
+      "doc_type": "property_tax_notice",
+      "amount_inr": 11750,
+      "due_date": "2026-12-25",
+      "office_url": "https://propertytax.punecorporation.org/"
+    }
+  },
+  {
+    "id": "echallan-01",
+    "language": "hi",
+    "text": "MAHARASHTRA TRAFFIC POLICE - E-CHALLAN\nChallan No: MH12TR2026009182\nVehicle No: MH12AB1234\nOffence: Signal Jumping at FC Road, Pune\nFine Amount: Rs. 1000\nDue Date: 2026-12-20\nPay at https://mahatrafficechallan.gov.in/",
+    "expected": {
+      "doc_type": "e_challan",
+      "amount_inr": 1000,
+      "due_date": "2026-12-20",
+      "office_url": "https://mahatrafficechallan.gov.in/"
+    }
+  },
+  {
+    "id": "echallan-02",
+    "language": "mr",
+    "text": "पुणे शहर वाहतूक पोलीस - ई-चलन\nचलन क्र.: MH12TR2026014509\nवाहन क्र.: MH12CD5678\nगुन्हा: विना हेल्मेट दुचाकी चालवणे (कोथरूड)\nदंड रक्कम: रु. 500\nभरणा अंतिम तारीख: 2026-12-18",
+    "expected": {
+      "doc_type": "e_challan",
+      "amount_inr": 500,
+      "due_date": "2026-12-18",
+      "office_url": "https://mahatrafficechallan.gov.in/"
+    }
+  },
+  {
+    "id": "echallan-03",
+    "language": "hi",
+    "text": "PUNE TRAFFIC POLICE E-CHALLAN NOTICE\nChallan No: MH12TR2026022310\nVehicle No: MH14XY9090\nOffence: No Parking Zone - MG Road, Pune\nFine: Rs. 1500\nDue Date: 2026-12-28\nUnpaid challan will be sent to Lok Adalat.",
+    "expected": {
+      "doc_type": "e_challan",
+      "amount_inr": 1500,
+      "due_date": "2026-12-28",
+      "office_url": "https://mahatrafficechallan.gov.in/"
+    }
+  },
+  {
+    "id": "echallan-04",
+    "language": "mr",
+    "text": "MAHARASHTRA HIGHWAY TRAFFIC E-CHALLAN\nChallan No: MH12HW2026003344\nVehicle No: MH12EF4321\nOffence: Over Speeding on Pune-Mumbai Expressway\nFine Amount: Rs. 2000\nDue Date: 2027-01-05",
+    "expected": {
+      "doc_type": "e_challan",
+      "amount_inr": 2000,
+      "due_date": "2027-01-05",
+      "office_url": "https://mahatrafficechallan.gov.in/"
+    }
+  },
+  {
+    "id": "echallan-05",
+    "language": "hi",
+    "text": "PUNE CITY TRAFFIC POLICE - VIRTUAL COURT INTIMATION\nChallan No: MH12TR2026001122\nVehicle No: MH12GH8877\nOffence: Using Mobile While Driving\nCompoundable Fine: Rs. 1000\nDue Date: 2026-12-22",
+    "expected": {
+      "doc_type": "e_challan",
+      "amount_inr": 1000,
+      "due_date": "2026-12-22",
+      "office_url": "https://mahatrafficechallan.gov.in/"
+    }
+  },
+  {
+    "id": "satbara-01",
+    "language": "mr",
+    "text": "महाराष्ट्र शासन महसूल विभाग - गाव नमुना ७/१२ (सातबारा उतारा)\nजिल्हा: पुणे | तालुका: हवेली | गाव: बाणेर\nगट क्र.: 142/2 | क्षेत्र: 0.45 हे.आर.\nइतर हक्क: बँक ऑफ महाराष्ट्र कर्ज बोजा रु. 5,00,000",
+    "expected": {
+      "doc_type": "land_record_7_12",
+      "amount_inr": null,
+      "due_date": null,
+      "office_url": "https://bhulekh.mahabhumi.gov.in/"
+    }
+  },
+  {
+    "id": "satbara-02",
+    "language": "hi",
+    "text": "MAHABHULEKH - VILLAGE FORM VII & XII (7/12 EXTRACT)\nDistrict: Pune | Taluka: Mulshi | Village: Hinjewadi\nSurvey / Gat No: 88/1A | Total Area: 1.20 HR\nOccupant: Suresh Patil\nNote: Informational copy only, not for legal use.",
+    "expected": {
+      "doc_type": "land_record_7_12",
+      "amount_inr": null,
+      "due_date": null,
+      "office_url": "https://bhulekh.mahabhumi.gov.in/"
+    }
+  },
+  {
+    "id": "satbara-03",
+    "language": "mr",
+    "text": "गाव नमुना ७/१२ (सातबारा उतारा) - डिजिटल स्वाक्षरीत\nजिल्हा: पुणे | तालुका: मावळ | गाव: तळेगाव दाभाडे\nसर्व्हे नं.: 310/4\nफेरफार नं.: 4512 (वारसा नोंद प्रलंबित)",
+    "expected": {
+      "doc_type": "land_record_7_12",
+      "amount_inr": null,
+      "due_date": null,
+      "office_url": "https://bhulekh.mahabhumi.gov.in/"
+    }
+  },
+  {
+    "id": "satbara-04",
+    "language": "hi",
+    "text": "महाराष्ट्र भूलेख - ७/१२ उतारा\nजिल्हा: पुणे | तालुका: बारामती | गाव: माळेगाव\nगट नं.: 512/3 | पीक पाहणी: ऊस 0.80 हे.आर.",
+    "expected": {
+      "doc_type": "land_record_7_12",
+      "amount_inr": null,
+      "due_date": null,
+      "office_url": "https://bhulekh.mahabhumi.gov.in/"
+    }
+  },
+  {
+    "id": "satbara-05",
+    "language": "mr",
+    "text": "गाव नमुना ७/१२\nजिल्हा: पुणे | तालुका: खेड | गाव: चाकण\nगट क्र.: 77/1 | इतर हक्क: कुळ कायदा शेरा",
+    "expected": {
+      "doc_type": "land_record_7_12",
+      "amount_inr": null,
+      "due_date": null,
+      "office_url": "https://bhulekh.mahabhumi.gov.in/"
+    }
+  },
+  {
+    "id": "edge-unclear-pt-01",
+    "language": "mr",
+    "text": "PUNE MUNICIPAL CORPORATION PROPERTY TAX\nNotice No: PMC/PT/2026/[BLURRED]\nProperty ID: O/04/0199/0002\nAmount Due: Rs. [ILLEGIBLE]\nDue Date: 2026-12-29",
+    "expected": {
+      "doc_type": "property_tax_notice",
+      "amount_inr": null,
+      "due_date": "2026-12-29",
+      "office_url": "https://propertytax.punecorporation.org/"
+    }
+  }
+]

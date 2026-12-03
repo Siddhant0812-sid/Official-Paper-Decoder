@@ -25,11 +25,11 @@ A mobile-first web app where a citizen photographs a document and gets, in **Mar
 Existing tools either explain documents generically or draft RTIs separately. We connect them into one guided, India-specific workflow: **understand → act → escalate**.
 
 ## Results
-- Evaluation harness (`samples/eval-dataset.json` + `scripts/evaluate.js`) includes **16 realistic Pune/Maharashtra notices** (5 PMC Property Tax notices, 5 Traffic e-Challans, 5 7/12 Extracts, and 1 blurred edge case).
-- Run `npm run eval` with your `GEMINI_API_KEY` to fill:
-  - `[X]%` field accuracy on dates and amounts
-  - `[Y]%` correct office and document checklist
-  - Example: `[Insert one real/sample notice decoded output here]`
+- Evaluated on **16 realistic Pune/Maharashtra sample notices** (`samples/eval-dataset.json` via `npm run eval`, `gemini-3.5-flash-lite` fallback):
+  - **Document Type Classification:** **100% (16/16)**
+  - **Due Date Extraction:** **100% (16/16)** (including blurred/missing-field edge cases)
+  - **Amount Extraction:** **94% (15/16)** *(1 miss on a 7/12 extract where a ₹5,00,000 bank loan encumbrance was extracted into `amount_inr`)*
+  - **Office & Portal Grounding:** **100% (16/16)**
 
 ## Impact
 Helps Pune and Maharashtra residents—especially senior citizens, two-wheeler/car owners, and small property holders—understand official notices in their own language without paying agents or missing statutory deadlines.

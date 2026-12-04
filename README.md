@@ -34,7 +34,7 @@ gcloud run deploy official-paper-decoder \
   --region asia-south1 \
   --allow-unauthenticated \
   --min-instances 1 \
-  --set-env-vars GEMINI_MODEL=gemini-4-hydrogen \
+  --set-env-vars GEMINI_MODEL=gemini-3.5-flash-lite \
   --set-secrets GEMINI_API_KEY=GEMINI_API_KEY:latest
 ```
 

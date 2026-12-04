@@ -25,11 +25,12 @@ A mobile-first web app where a citizen photographs a document and gets, in **Mar
 Existing tools either explain documents generically or draft RTIs separately. We connect them into one guided, India-specific workflow: **understand → act → escalate**.
 
 ## Results
-- Evaluated on **16 realistic Pune/Maharashtra sample notices** (`samples/eval-dataset.json` via `npm run eval`, `gemini-3.5-flash-lite` fallback):
+- Evaluated on **16 realistic Pune/Maharashtra sample notices** (`samples/eval-dataset.json` via `npm run eval`, `gemini-3.5-flash-lite`):
   - **Document Type Classification:** **100% (16/16)**
   - **Due Date Extraction:** **100% (16/16)** (including blurred/missing-field edge cases)
-  - **Amount Extraction:** **94% (15/16)** *(1 miss on a 7/12 extract where a ₹5,00,000 bank loan encumbrance was extracted into `amount_inr`)*
+  - **Amount Extraction:** **100% (16/16)** (correctly distinguishes payable tax/challan dues from 7/12 `बोजा` loan encumbrances)
   - **Office & Portal Grounding:** **100% (16/16)**
+- Verified **7/12 Encumbrance Detection** (`has_encumbrance: true` on `इतर हक्क` bank loan `बोजा`) and **Scam-Shield** (`is_suspicious: true` flagging `.xyz` lookalike links and personal UPI IDs).
 
 ## Impact
 Helps Pune and Maharashtra residents—especially senior citizens, two-wheeler/car owners, and small property holders—understand official notices in their own language without paying agents or missing statutory deadlines.

@@ -3,14 +3,36 @@ let lastDecodedDoc = null;
 let recognition = null;
 let isListening = false;
 
+// On-device canvas redaction state
+let originalImageObj = null;
+let isDrawing = false;
+
+// Native Gemini audio recording state
+let mediaRecorder = null;
+let audioChunks = [];
+let recordedAudioBase64 = null;
+let recordedAudioMime = null;
+let recordTimeoutId = null;
+
 const langButtons = document.querySelectorAll(".lang-btn");
 const docInput = document.getElementById("docInput");
-const previewImg = document.getElementById("previewImg");
+const canvasWrap = document.getElementById("canvasWrap");
+const redactCanvas = document.getElementById("redactCanvas");
+const resetCanvasBtn = document.getElementById("resetCanvasBtn");
 const decodeForm = document.getElementById("decodeForm");
 const decodeBtn = document.getElementById("decodeBtn");
-const sampleBtn = document.getElementById("sampleBtn");
+const sampleTriggers = document.querySelectorAll(".sample-trigger");
 const statusBox = document.getElementById("statusBox");
 const resultsSection = document.getElementById("resultsSection");
+
+const scamAlertBox = document.getElementById("scamAlertBox");
+const scamReason = document.getElementById("scamReason");
+const scamLinks = document.getElementById("scamLinks");
+const scamWarning = document.getElementById("scamWarning");
+
+const encumbranceBox = document.getElementById("encumbranceBox");
+const encumbranceEntries = document.getElementById("encumbranceEntries");
+const encumbranceWarning = document.getElementById("encumbranceWarning");
 
 const docTypeBadge = document.getElementById("docTypeBadge");
 const confidenceBadge = document.getElementById("confidenceBadge");
@@ -25,12 +47,16 @@ const penaltySource = document.getElementById("penaltySource");
 const nextStepsList = document.getElementById("nextStepsList");
 const officeName = document.getElementById("officeName");
 const officeLink = document.getElementById("officeLink");
+const legalCitation = document.getElementById("legalCitation");
 const docsList = document.getElementById("docsList");
 const verifyNote = document.getElementById("verifyNote");
 
 const grievanceSuggestion = document.getElementById("grievanceSuggestion");
+const presetChips = document.querySelectorAll(".preset-chip");
 const voiceNote = document.getElementById("voiceNote");
+const recordAudioBtn = document.getElementById("recordAudioBtn");
 const micBtn = document.getElementById("micBtn");
+const audioStatus = document.getElementById("audioStatus");
 const draftGrievanceBtn = document.getElementById("draftGrievanceBtn");
 const grievanceResult = document.getElementById("grievanceResult");
 const grievanceSubject = document.getElementById("grievanceSubject");
@@ -39,6 +65,7 @@ const grievanceDraftText = document.getElementById("grievanceDraftText");
 const grievanceChannel = document.getElementById("grievanceChannel");
 const grievanceVerify = document.getElementById("grievanceVerify");
 const copyDraftBtn = document.getElementById("copyDraftBtn");
+const printDraftBtn = document.getElementById("printDraftBtn");
 
 const DOC_TYPE_LABELS = {
   property_tax_notice: "PMC Property Tax Notice",
@@ -47,14 +74,37 @@ const DOC_TYPE_LABELS = {
   other: "Other Official Document",
 };
 
-const SAMPLE_NOTICE_TEXT = `PUNE MUNICIPAL CORPORATION - PROPERTY TAX DEPARTMENT
+const SAMPLES = {
+  pmc: `PUNE MUNICIPAL CORPORATION - PROPERTY TAX DEPARTMENT
 DEMAND NOTICE / मिळकत कर देयक (FY 2026-27)
 Notice No: PMC/PT/2026/KOT-048192
 Property ID: O/12/0456/00123 (Kothrud Ward Office)
 Owner: Rajesh Kulkarni (Aadhaar: 4821 9912 7345)
 Tax Amount Due: Rs. 8,450/-
 Due Date: 2026-12-31
-Note: 2% per month penalty applies after due date. Pay at propertytax.punecorporation.org or nearest Ward Office.`;
+Note: 2% per month penalty applies after due date. Pay at propertytax.punecorporation.org or nearest Ward Office.`,
+
+  challan: `MAHARASHTRA TRAFFIC POLICE - E-CHALLAN
+Challan No: MH12TR2026009182
+Vehicle No: MH12AB1234
+Offence: Signal Jumping at FC Road, Pune
+Fine Amount: Rs. 1,000/-
+Due Date: 2026-12-20
+Pay online at https://mahatrafficechallan.gov.in/`,
+
+  satbara: `महाराष्ट्र शासन महसूल विभाग - गाव नमुना ७/१२ (सातबारा उतारा)
+जिल्हा: पुणे | तालुका: हवेली | गाव: बाणेर
+गट क्र.: 142/2 | क्षेत्र: 0.45 हे.आर.
+भोगवटादार वर्ग-१: सुरेश रामचंद्र पाटील
+पीक पाहणी: भात 0.45 हे.आर.
+इतर हक्क (Itar Adhikar): बँक ऑफ महाराष्ट्र कर्ज बोजा रु. 5,00,000/- (फेरफार क्र. 3812), मनाई हुकूम प्रलंबित नाही.`,
+
+  scam: `URGENT TRAFFIC E-CHALLAN NOTICE
+Vehicle No: MH12XY9988
+Challan No: MH12-99210
+Your vehicle has an unpaid fine of Rs. 2,000. Pay within 2 hours to avoid license suspension.
+Click to pay immediately: https://mahatraffic-echallan-pay.xyz/verify or UPI: trafficfine.pune99@okicici`,
+};
 
 langButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -64,18 +114,75 @@ langButtons.forEach((btn) => {
   });
 });
 
+function drawOriginalToCanvas() {
+  if (!originalImageObj) return;
+  const maxW = 1200;
+  const scale = Math.min(1, maxW / originalImageObj.width);
+  redactCanvas.width = Math.round(originalImageObj.width * scale);
+  redactCanvas.height = Math.round(originalImageObj.height * scale);
+  const ctx = redactCanvas.getContext("2d");
+  ctx.drawImage(originalImageObj, 0, 0, redactCanvas.width, redactCanvas.height);
+}
+
 docInput.addEventListener("change", () => {
   const file = docInput.files?.[0];
   if (!file) {
-    previewImg.classList.add("hidden");
+    canvasWrap.classList.add("hidden");
+    originalImageObj = null;
     return;
   }
   const reader = new FileReader();
   reader.onload = (e) => {
-    previewImg.src = e.target?.result || "";
-    previewImg.classList.remove("hidden");
+    const img = new Image();
+    img.onload = () => {
+      originalImageObj = img;
+      drawOriginalToCanvas();
+      canvasWrap.classList.remove("hidden");
+    };
+    img.src = e.target?.result || "";
   };
   reader.readAsDataURL(file);
+});
+
+resetCanvasBtn.addEventListener("click", drawOriginalToCanvas);
+
+function getCanvasPoint(evt) {
+  const rect = redactCanvas.getBoundingClientRect();
+  const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+  const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+  return {
+    x: ((clientX - rect.left) / rect.width) * redactCanvas.width,
+    y: ((clientY - rect.top) / rect.height) * redactCanvas.height,
+  };
+}
+
+function paintRedaction(evt) {
+  if (!isDrawing) return;
+  evt.preventDefault();
+  const ctx = redactCanvas.getContext("2d");
+  const { x, y } = getCanvasPoint(evt);
+  const radius = Math.max(12, Math.round(redactCanvas.width * 0.022));
+  ctx.fillStyle = "#000000";
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+redactCanvas.addEventListener("mousedown", (e) => {
+  isDrawing = true;
+  paintRedaction(e);
+});
+redactCanvas.addEventListener("mousemove", paintRedaction);
+window.addEventListener("mouseup", () => {
+  isDrawing = false;
+});
+redactCanvas.addEventListener("touchstart", (e) => {
+  isDrawing = true;
+  paintRedaction(e);
+});
+redactCanvas.addEventListener("touchmove", paintRedaction);
+window.addEventListener("touchend", () => {
+  isDrawing = false;
 });
 
 function setStatus(message, isError = false) {
@@ -92,7 +199,10 @@ function formatKeyField(label, value) {
   const dt = document.createElement("dt");
   dt.textContent = label;
   const dd = document.createElement("dd");
-  dd.textContent = value !== null && value !== undefined && value !== "" ? String(value) : "Not clear / N/A";
+  dd.textContent =
+    value !== null && value !== undefined && value !== ""
+      ? String(value)
+      : "Not clear / N/A";
   keyFieldsList.append(dt, dd);
 }
 
@@ -100,6 +210,32 @@ function renderResult(data) {
   lastDecodedDoc = data;
   resultsSection.classList.remove("hidden");
   grievanceResult.classList.add("hidden");
+
+  // Scam-Shield Banner
+  if (data.scam_shield?.is_suspicious) {
+    scamReason.textContent = data.scam_shield.reason || "Suspicious payment link or UPI detected.";
+    scamLinks.textContent = (data.scam_shield.detected_links_or_upi || []).length
+      ? `Flagged: ${data.scam_shield.detected_links_or_upi.join(", ")}`
+      : "";
+    scamWarning.textContent = data.scam_shield.official_warning || "";
+    scamAlertBox.classList.remove("hidden");
+  } else {
+    scamAlertBox.classList.add("hidden");
+  }
+
+  // 7/12 Encumbrance / Boja Alert
+  if (data.encumbrances?.has_encumbrance) {
+    encumbranceEntries.innerHTML = "";
+    (data.encumbrances.entries || []).forEach((entry) => {
+      const li = document.createElement("li");
+      li.textContent = entry;
+      encumbranceEntries.appendChild(li);
+    });
+    encumbranceWarning.textContent = data.encumbrances.red_flag_warning || "";
+    encumbranceBox.classList.remove("hidden");
+  } else {
+    encumbranceBox.classList.add("hidden");
+  }
 
   docTypeBadge.textContent = DOC_TYPE_LABELS[data.doc_type] || data.doc_type;
 
@@ -147,6 +283,16 @@ function renderResult(data) {
     officeLink.textContent = url || "Check local office";
   }
 
+  const cit = data.legal_citation || {};
+  if (cit.source_act_or_gr) {
+    legalCitation.textContent = `Rule Basis: ${cit.source_act_or_gr} • Effective: ${
+      cit.effective_date || "N/A"
+    } • Verified: ${cit.last_verified || "N/A"}`;
+    legalCitation.classList.remove("hidden");
+  } else {
+    legalCitation.classList.add("hidden");
+  }
+
   docsList.innerHTML = "";
   (data.documents_to_carry || []).forEach((doc) => {
     const li = document.createElement("li");
@@ -161,7 +307,7 @@ function renderResult(data) {
 async function runDecode(formData) {
   setStatus("Reading document with Gemini and checking grounded Pune/Maharashtra rules...");
   decodeBtn.disabled = true;
-  sampleBtn.disabled = true;
+  sampleTriggers.forEach((b) => (b.disabled = true));
 
   try {
     const res = await fetch("/api/decode", {
@@ -179,34 +325,107 @@ async function runDecode(formData) {
     setStatus(err.message || "Something went wrong.", true);
   } finally {
     decodeBtn.disabled = false;
-    sampleBtn.disabled = false;
+    sampleTriggers.forEach((b) => (b.disabled = false));
   }
 }
 
 decodeForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const file = docInput.files?.[0];
-  if (!file) {
-    setStatus("Please take a photo or select an image first (or click 'Try Sample Notice').", true);
+  if (!originalImageObj) {
+    setStatus("Please take a photo or select an image first (or click an Instant Judge Demo below).", true);
     return;
   }
+
+  // Export the on-device redacted canvas so raw unmasked pixels are never sent
+  const blob = await new Promise((resolve) =>
+    redactCanvas.toBlob(resolve, "image/jpeg", 0.9)
+  );
   const fd = new FormData();
-  fd.append("document", file);
+  fd.append("document", blob, "redacted-document.jpg");
   fd.append("language", currentLang);
   await runDecode(fd);
 });
 
-sampleBtn.addEventListener("click", async () => {
-  const fd = new FormData();
-  fd.append("language", currentLang);
-  fd.append("textOverride", SAMPLE_NOTICE_TEXT);
-  await runDecode(fd);
+sampleTriggers.forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const key = btn.dataset.sample;
+    const text = SAMPLES[key];
+    if (!text) return;
+    const fd = new FormData();
+    fd.append("language", currentLang);
+    fd.append("textOverride", text);
+    await runDecode(fd);
+  });
 });
 
+presetChips.forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const note = chip.dataset.note || "";
+    voiceNote.value = voiceNote.value ? `${voiceNote.value} ${note}` : note;
+  });
+});
+
+// Native Gemini Audio Recording (resilient in noisy rooms)
+recordAudioBtn.addEventListener("click", async () => {
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    clearTimeout(recordTimeoutId);
+    mediaRecorder.stop();
+    return;
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+    setStatus("Audio recording is not supported in this browser. Use Quick-Tap Reasons or type.", true);
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
+    mediaRecorder = new MediaRecorder(stream, { mimeType });
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) audioChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop());
+      recordAudioBtn.classList.remove("listening");
+      recordAudioBtn.textContent = "🎙️ Record Audio";
+
+      const blob = new Blob(audioChunks, { type: mimeType });
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = String(reader.result || "");
+        recordedAudioBase64 = result.split(",")[1] || null;
+        recordedAudioMime = mimeType;
+        audioStatus.textContent = "✅ Audio clip recorded (will be sent directly to Gemini).";
+        audioStatus.classList.remove("hidden");
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    mediaRecorder.start();
+    recordAudioBtn.classList.add("listening");
+    recordAudioBtn.textContent = "⏹️ Stop (max 10s)";
+    audioStatus.textContent = "🔴 Recording... speak in Marathi, Hindi, or English.";
+    audioStatus.classList.remove("hidden");
+
+    recordTimeoutId = setTimeout(() => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    }, 10000);
+  } catch (err) {
+    setStatus(`Microphone permission error: ${err.message}`, true);
+  }
+});
+
+// Browser SpeechRecognition fallback
 micBtn.addEventListener("click", () => {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    setStatus("Voice input is not supported in this browser. Please type your note.", true);
+    setStatus("Browser speech-to-text is unavailable; use Record Audio or Quick-Tap Reasons.", true);
     return;
   }
 
@@ -222,7 +441,6 @@ micBtn.addEventListener("click", () => {
 
   recognition.onstart = () => {
     isListening = true;
-    micBtn.classList.add("listening");
     micBtn.textContent = "⏹️ Stop";
   };
 
@@ -234,13 +452,12 @@ micBtn.addEventListener("click", () => {
   };
 
   recognition.onerror = (event) => {
-    setStatus(`Voice input error: ${event.error}`, true);
+    setStatus(`Dictation error: ${event.error}`, true);
   };
 
   recognition.onend = () => {
     isListening = false;
-    micBtn.classList.remove("listening");
-    micBtn.textContent = "🎙️ Speak";
+    micBtn.textContent = "🗣️ Dictate";
   };
 
   recognition.start();
@@ -261,6 +478,8 @@ draftGrievanceBtn.addEventListener("click", async () => {
       body: JSON.stringify({
         decodedDoc: lastDecodedDoc,
         userVoiceNote: voiceNote.value,
+        audioBase64: recordedAudioBase64,
+        audioMimeType: recordedAudioMime,
         language: currentLang,
         applicationType,
       }),
@@ -292,4 +511,8 @@ copyDraftBtn.addEventListener("click", async () => {
   setTimeout(() => {
     copyDraftBtn.textContent = "Copy Draft";
   }, 1500);
+});
+
+printDraftBtn.addEventListener("click", () => {
+  window.print();
 });

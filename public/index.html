@@ -7,10 +7,10 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar no-print">
     <div class="container topbar-inner">
       <div>
-        <span class="badge-civic">Pune &amp; Maharashtra Civic Assistant</span>
+        <span class="badge-civic">Pune &amp; Maharashtra Civic Assistant • Deep-3 Stack</span>
         <h1>Official Paper Decoder</h1>
         <p class="subtitle">From confusing notice to clear next step — in Marathi or Hindi</p>
       </div>
@@ -22,9 +22,9 @@
   </header>
 
   <main class="container main-content">
-    <section class="card upload-card">
+    <section class="card upload-card no-print">
       <div class="privacy-pill">
-        🔒 Photos are processed in memory only and never stored. Aadhaar &amp; PAN are automatically masked.
+        🔒 <strong>On-Device Privacy + Zero Storage:</strong> Scrub Aadhaar/mobile numbers on the preview before sending. Images stay in memory only (<code>store: false</code>).
       </div>
 
       <form id="decodeForm">
@@ -41,16 +41,28 @@
             Take a photo or upload a notice (Property Tax, e-Challan, 7/12)
           </div>
           <div class="dropzone-hint">JPG, PNG, or WebP • Max 10 MB</div>
-          <img id="previewImg" class="preview-img hidden" alt="Uploaded document preview" />
         </label>
+
+        <div id="canvasWrap" class="canvas-wrap hidden">
+          <div class="canvas-toolbar">
+            <span>✏️ <strong>On-Device Redaction Brush:</strong> Drag over Aadhaar, PAN, or phone numbers to black them out before upload.</span>
+            <button type="button" id="resetCanvasBtn" class="btn-secondary btn-sm">Reset Image</button>
+          </div>
+          <canvas id="redactCanvas" class="redact-canvas"></canvas>
+        </div>
 
         <div class="actions-row">
           <button type="submit" id="decodeBtn" class="btn-primary">
             Decode Document
           </button>
-          <button type="button" id="sampleBtn" class="btn-secondary">
-            Try Sample Notice
-          </button>
+        </div>
+
+        <div class="sample-strip">
+          <span class="sample-label">Instant Judge Demos:</span>
+          <button type="button" class="btn-chip sample-trigger" data-sample="pmc">PMC Tax Notice</button>
+          <button type="button" class="btn-chip sample-trigger" data-sample="challan">Traffic e-Challan</button>
+          <button type="button" class="btn-chip sample-trigger" data-sample="satbara">7/12 (Bank Boja)</button>
+          <button type="button" class="btn-chip btn-chip-danger sample-trigger" data-sample="scam">Fake Scam SMS</button>
         </div>
       </form>
 
@@ -58,7 +70,20 @@
     </section>
 
     <section id="resultsSection" class="results-section hidden">
-      <div class="card result-header-card">
+      <div id="scamAlertBox" class="card alert-scam hidden no-print" role="alert">
+        <div class="alert-scam-title">🚨 SCAM ALERT — Suspicious Payment Link / UPI Detected</div>
+        <p id="scamReason"></p>
+        <p id="scamLinks" class="scam-links"></p>
+        <p id="scamWarning" class="scam-warning"></p>
+      </div>
+
+      <div id="encumbranceBox" class="card alert-encumbrance hidden no-print" role="alert">
+        <div class="alert-encumbrance-title">⚠️ 7/12 Encumbrance / Lien Red-Flag (इतर हक्क / बोजा)</div>
+        <ul id="encumbranceEntries" class="docs-list"></ul>
+        <p id="encumbranceWarning" class="encumbrance-warning"></p>
+      </div>
+
+      <div class="card result-header-card no-print">
         <div class="result-meta">
           <span id="docTypeBadge" class="badge-type"></span>
           <span id="confidenceBadge" class="badge-confidence"></span>
@@ -72,7 +97,7 @@
         </div>
       </div>
 
-      <div class="grid-two">
+      <div class="grid-two no-print">
         <div class="card">
           <h3>Key Details</h3>
           <dl class="kv-list" id="keyFieldsList"></dl>
@@ -95,7 +120,7 @@
         </div>
       </div>
 
-      <div class="grid-two">
+      <div class="grid-two no-print">
         <div class="card">
           <h3>What To Do Next</h3>
           <ol id="nextStepsList" class="step-list"></ol>
@@ -108,18 +133,19 @@
             Official Portal:
             <a id="officeLink" href="#" target="_blank" rel="noopener noreferrer"></a>
           </p>
+          <p id="legalCitation" class="citation-pill"></p>
           <h4>Documents to Carry</h4>
           <ul id="docsList" class="docs-list"></ul>
         </div>
       </div>
 
-      <div class="card verify-card">
+      <div class="card verify-card no-print">
         <strong>Verification Note:</strong>
         <span id="verifyNote"></span>
       </div>
 
       <div class="card escalation-card">
-        <div class="escalation-header">
+        <div class="escalation-header no-print">
           <div>
             <h3>Need to dispute or ask for details?</h3>
             <p id="grievanceSuggestion" class="muted"></p>
@@ -130,28 +156,45 @@
           </div>
         </div>
 
-        <div class="voice-box">
-          <label for="voiceNote">Explain your issue (speak in Marathi/Hindi or type):</label>
+        <div class="preset-strip no-print">
+          <span class="sample-label">Quick-Tap Reasons:</span>
+          <button type="button" class="btn-chip preset-chip" data-note="I have already paid this amount earlier. Please verify and update the record.">Already Paid</button>
+          <button type="button" class="btn-chip preset-chip" data-note="The vehicle or property ID on this notice does not match my record.">Wrong ID / Photo</button>
+          <button type="button" class="btn-chip preset-chip" data-note="Please grant a 15-day extension to submit documents and clear dues without penalty.">Request 15-Day Extension</button>
+          <button type="button" class="btn-chip preset-chip" data-note="Please provide certified mutation (फेरफार) status and update the 7/12 entry.">7/12 Mutation / Boja</button>
+        </div>
+
+        <div class="voice-box no-print">
+          <label for="voiceNote">Explain your issue (record 10s audio for Gemini, dictate, or type):</label>
           <div class="voice-input-row">
             <textarea
               id="voiceNote"
               rows="3"
               placeholder="E.g., I already paid this property tax last month, or my vehicle was not at this location..."
             ></textarea>
-            <button type="button" id="micBtn" class="btn-mic" title="Speak in Marathi or Hindi">
-              🎙️ Speak
-            </button>
+            <div class="voice-btns">
+              <button type="button" id="recordAudioBtn" class="btn-mic" title="Record up to 10s audio directly for Gemini">
+                🎙️ Record Audio
+              </button>
+              <button type="button" id="micBtn" class="btn-secondary btn-sm" title="Browser speech-to-text">
+                🗣️ Dictate
+              </button>
+            </div>
           </div>
+          <div id="audioStatus" class="audio-status hidden"></div>
         </div>
 
-        <button type="button" id="draftGrievanceBtn" class="btn-primary">
+        <button type="button" id="draftGrievanceBtn" class="btn-primary no-print">
           Draft Grievance / RTI
         </button>
 
         <div id="grievanceResult" class="grievance-result hidden">
           <div class="grievance-head">
             <strong id="grievanceSubject"></strong>
-            <button type="button" id="copyDraftBtn" class="btn-secondary btn-sm">Copy Draft</button>
+            <div class="grievance-actions no-print">
+              <button type="button" id="copyDraftBtn" class="btn-secondary btn-sm">Copy Draft</button>
+              <button type="button" id="printDraftBtn" class="btn-secondary btn-sm">Print / Save PDF</button>
+            </div>
           </div>
           <p class="muted" id="grievanceAddressedTo"></p>
           <pre id="grievanceDraftText" class="draft-pre"></pre>
@@ -162,10 +205,10 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer no-print">
     <div class="container">
       <p>
-        Official Paper Decoder • Grounded in verified Pune/Maharashtra civic rules (`rules.json`).
+        Official Paper Decoder • Grounded in verified Pune/Maharashtra civic rules (<code>rules.json</code>).
         Not legal advice — always verify with the concerned office.
       </p>
     </div>

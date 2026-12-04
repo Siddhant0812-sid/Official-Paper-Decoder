@@ -29,7 +29,7 @@ const upload = multer({
   },
 });
 
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "6mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/health", (_req, res) => {
@@ -37,7 +37,7 @@ app.get("/health", (_req, res) => {
     ok: true,
     service: "official-paper-decoder",
     has_api_key: Boolean(process.env.GEMINI_API_KEY),
-    model: process.env.GEMINI_MODEL || "gemini-4-hydrogen",
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
   });
 });
 
@@ -84,7 +84,14 @@ app.post("/api/decode", upload.single("document"), async (req, res) => {
 
 app.post("/api/grievance", async (req, res) => {
   try {
-    const { decodedDoc, userVoiceNote, language, applicationType } = req.body || {};
+    const {
+      decodedDoc,
+      userVoiceNote,
+      audioBase64,
+      audioMimeType,
+      language,
+      applicationType,
+    } = req.body || {};
     if (!decodedDoc) {
       return res.status(400).json({ error: "Missing decodedDoc payload." });
     }
@@ -92,6 +99,8 @@ app.post("/api/grievance", async (req, res) => {
     const result = await draftGrievance({
       decodedDoc,
       userVoiceNote: userVoiceNote || "",
+      audioBase64: audioBase64 || null,
+      audioMimeType: audioMimeType || null,
       language: language === "hi" ? "hi" : "mr",
       applicationType: applicationType === "rti" ? "rti" : "grievance",
     });

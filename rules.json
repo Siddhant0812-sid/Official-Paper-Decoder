@@ -6,6 +6,9 @@
       "hi": "पुणे महानगरपालिका संपत्ति कर नोटिस / बिल"
     },
     "issuer": "Pune Municipal Corporation (PMC) — Property Tax Department",
+    "authority_designation": "Assessor & Collector of Taxes, Pune Municipal Corporation (PMC), Shivajinagar, Pune 411005",
+    "source_act_or_gr": "Maharashtra Municipal Corporations Act, 1949 (Chapter VIII — Taxation Rules)",
+    "effective_date": "2026-04-01",
     "office": {
       "name": "PMC Property Tax Department / Concerned Regional Ward Office (क्षेत्रीय कार्यालय)",
       "portal": "https://propertytax.punecorporation.org/"
@@ -40,6 +43,9 @@
       "hi": "महाराष्ट्र / पुणे ट्रैफिक ई-चालान"
     },
     "issuer": "Maharashtra Traffic Police / Pune City Traffic Police",
+    "authority_designation": "Deputy Commissioner of Police (Traffic), Pune City Traffic Police, Yerawada, Pune 411006",
+    "source_act_or_gr": "Motor Vehicles Act, 1988 (Amended 2019 — Sec. 177, 183, 184) & Central Motor Vehicles Rules",
+    "effective_date": "2026-04-01",
     "office": {
       "name": "Pune Traffic Police e-Challan Grievance Cell / Regional Traffic Division",
       "portal": "https://mahatrafficechallan.gov.in/"
@@ -56,7 +62,7 @@
         "source_url": "https://mahatrafficechallan.gov.in/"
       },
       {
-        "text": "Do not pay via unverified third-party links; verify the challan number and photo evidence only on the official MahaTraffic or Parivahan portal.",
+        "text": "SCAM WARNING: Never pay via shortened/private URLs, WhatsApp APK links, or personal UPI IDs. Verify and pay only on mahatrafficechallan.gov.in or echallan.parivahan.gov.in.",
         "source_url": "https://echallan.parivahan.gov.in/"
       }
     ],
@@ -74,6 +80,9 @@
       "hi": "७/१२ उतारा (सातबारा खतौनी)"
     },
     "issuer": "Revenue Department, Government of Maharashtra (Mahabhulekh)",
+    "authority_designation": "Tehsildar / Talathi Office, Revenue Department, District Collectorate, Pune",
+    "source_act_or_gr": "Maharashtra Land Revenue Code, 1966 (Village Form VII & XII) & Record of Rights Rules, 1971",
+    "effective_date": "2026-04-01",
     "office": {
       "name": "Talathi Office (तलाठी कार्यालय) / Tehsildar Office (तहसीलदार कार्यालय) / Maha e-Seva Kendra",
       "portal": "https://bhulekh.mahabhumi.gov.in/"
@@ -84,6 +93,26 @@
       "Applicant's Aadhaar / Identity proof",
       "Death certificate & heirship documents (वारसा नोंद) if updating legal heirs"
     ],
+    "encumbrance_check_rules": {
+      "section_name": "इतर हक्क (Other Rights / Itar Adhikar) & बोजा (Boja / Encumbrance)",
+      "red_flag_keywords": [
+        "बोजा",
+        "कर्ज",
+        "बँक",
+        "गहाण",
+        "मनाई हुकूम",
+        "स्थगिती",
+        "दावा",
+        "कुळ",
+        "loan",
+        "mortgage",
+        "stay",
+        "court",
+        "lien",
+        "encumbrance"
+      ],
+      "guidance": "Always inspect 'इतर हक्क' (Other Rights) for active bank loans (बोजा), court stays (मनाई हुकूम), or tenancy remarks before buying or mortgaging land."
+    },
     "penalty_rules": [
       {
         "text": "A 7/12 extract itself is a land record (not a fine notice), but outdated entries, unrecorded loans/encumbrances (बोजा), or pending mutations (फेरफार) can block property sale, bank loans, or government schemes.",

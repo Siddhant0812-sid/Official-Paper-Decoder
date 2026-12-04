@@ -1,218 +1,352 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Official Paper Decoder — Pune / Maharashtra</title>
+  <title>Official Paper Decoder</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar no-print">
-    <div class="container topbar-inner">
-      <div>
-        <span class="badge-civic">Pune &amp; Maharashtra Civic Assistant • Deep-3 Stack</span>
-        <h1>Official Paper Decoder</h1>
-        <p class="subtitle">From confusing notice to clear next step — in Marathi or Hindi</p>
-      </div>
-      <div class="lang-switch" role="group" aria-label="Select output language">
-        <button type="button" class="lang-btn active" data-lang="mr">मराठी</button>
-        <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
-      </div>
-    </div>
-  </header>
+  <div class="device-stage">
+    <div class="app-frame">
 
-  <main class="container main-content">
-    <section class="card upload-card no-print">
-      <div class="privacy-pill">
-        🔒 <strong>On-Device Privacy + Zero Storage:</strong> Scrub Aadhaar/mobile numbers on the preview before sending. Images stay in memory only (<code>store: false</code>).
-      </div>
-
-      <form id="decodeForm">
-        <label class="dropzone" for="docInput" id="dropzone">
-          <input
-            id="docInput"
-            name="document"
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-            capture="environment"
-          />
-          <div class="dropzone-icon">📄</div>
-          <div class="dropzone-title" id="dropzoneTitle">
-            Take a photo or upload a notice (Property Tax, e-Challan, 7/12)
-          </div>
-          <div class="dropzone-hint">JPG, PNG, or WebP • Max 10 MB</div>
-        </label>
-
-        <div id="canvasWrap" class="canvas-wrap hidden">
-          <div class="canvas-toolbar">
-            <span>✏️ <strong>On-Device Redaction Brush:</strong> Drag over Aadhaar, PAN, or phone numbers to black them out before upload.</span>
-            <button type="button" id="resetCanvasBtn" class="btn-secondary btn-sm">Reset Image</button>
-          </div>
-          <canvas id="redactCanvas" class="redact-canvas"></canvas>
+      <!-- SCREEN 1: Splash & Onboarding (No bottom bar, exact match) -->
+      <section id="splashScreen" class="screen splash-screen no-print">
+        <div class="splash-watermark" aria-hidden="true">
+          <div class="wm-seal"></div>
+          <div class="wm-line w-80"></div>
+          <div class="wm-line w-65"></div>
+          <div class="wm-line w-90"></div>
+          <div class="wm-line w-50"></div>
+          <div class="wm-line w-75"></div>
         </div>
 
-        <div class="actions-row">
-          <button type="submit" id="decodeBtn" class="btn-primary">
-            Decode Document
+        <div class="splash-top">
+          <div class="eyebrow-text">OFFICIAL DOCUMENT ASSISTANT</div>
+          <h1 class="splash-serif">Decode<br>Documents<br>Instantly</h1>
+          <p class="splash-sub">
+            Scan official papers, decode complex legal &amp; administrative terms, and receive instant step-by-step guidance.
+          </p>
+        </div>
+
+        <div class="splash-visual" aria-hidden="true">
+          <div class="paper-sheet">
+            <div class="paper-crest"></div>
+            <div class="p-line w-80"></div>
+            <div class="p-line w-65"></div>
+            <div class="p-line w-90"></div>
+            <div class="p-line w-50"></div>
+          </div>
+          <div class="phone-overlay">
+            <div class="phone-qr"></div>
+            <div class="phone-scan-grid"></div>
+            <div class="phone-laser"></div>
+            <div class="phone-btn-mock"></div>
+          </div>
+          <div class="float-pill fp-1"><span class="dot-green">✓</span> Verified</div>
+          <div class="float-pill fp-2"><span class="dot-green">✓</span> Stamp Detected</div>
+          <div class="float-pill fp-3"><span class="dot-blue">i</span> Actionable Guidance</div>
+        </div>
+
+        <button type="button" id="getStartedBtn" class="btn-navy-pill">
+          Get Started &rarr;
+        </button>
+      </section>
+
+      <!-- SCREEN 2: Home Dashboard & Scanner Interface -->
+      <section id="scannerScreen" class="screen hidden no-print">
+        <header class="dash-header">
+          <div class="dash-user">
+            <div class="user-avatar" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <div class="dash-greeting">Good morning, Officer</div>
+              <div class="secure-subpill">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Official Decoder • Secure
+              </div>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="lang-switch" role="group" aria-label="Output language">
+              <button type="button" class="lang-btn active" data-lang="mr">MR</button>
+              <button type="button" class="lang-btn" data-lang="hi">HI</button>
+            </div>
+            <button type="button" class="circle-btn" id="bellBtn" aria-label="Notifications">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="search-pill">
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search decoded archives or document types..."
+            aria-label="Search document types"
+          />
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+
+        <div class="pill-strip" id="categoryStrip">
+          <button type="button" class="cat-chip sample-trigger" data-sample="pmc">Passports &amp; IDs</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="satbara">Legal Forms</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="challan">Tax Forms</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="scam">Invoices &amp; Receipts</button>
+        </div>
+
+        <div class="sec-row">
+          <h2>Scan &amp; Decode</h2>
+          <button type="button" id="quickSampleLink" class="link-blue sample-trigger" data-sample="pmc">See all</button>
+        </div>
+
+        <form id="decodeForm">
+          <label class="desk-viewfinder" for="docInput" id="dropzone">
+            <input
+              id="docInput"
+              name="document"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              capture="environment"
+            />
+            <div class="vf-badge">
+              <span class="dot-green">✓</span>
+              <span id="vfStatusLabel">Official Notice detected</span>
+            </div>
+            <div class="vf-paper-frame">
+              <span class="c-guide tl"></span>
+              <span class="c-guide tr"></span>
+              <span class="c-guide bl"></span>
+              <span class="c-guide br"></span>
+              <div class="vf-laser"></div>
+              <div class="vf-paper-lines">
+                <div class="p-line w-80"></div>
+                <div class="p-line w-65"></div>
+                <div class="p-line w-90"></div>
+                <div class="p-line w-50"></div>
+              </div>
+            </div>
+          </label>
+
+          <div id="canvasWrap" class="canvas-wrap hidden">
+            <div class="canvas-toolbar">
+              <span>Scrub Aadhaar/mobile before upload</span>
+              <button type="button" id="resetCanvasBtn" class="btn-mini">Reset</button>
+            </div>
+            <canvas id="redactCanvas" class="redact-canvas"></canvas>
+            <button type="submit" id="decodeBtn" class="btn-navy-pill mt-10">
+              Decode Document &rarr;
+            </button>
+          </div>
+        </form>
+
+        <div id="statusBox" class="status-box hidden" role="status"></div>
+
+        <div class="sec-row">
+          <h2>Recent Scans</h2>
+          <button type="button" class="link-blue sample-trigger" data-sample="challan">See all</button>
+        </div>
+
+        <div id="recentList" class="recent-scroll">
+          <button type="button" class="recent-mini sample-trigger" data-sample="pmc">
+            <div class="mini-thumb">
+              <div class="mini-doc">
+                <div class="p-line w-80"></div>
+                <div class="p-line w-65"></div>
+                <div class="p-line w-90"></div>
+              </div>
+            </div>
+            <div class="mini-title">Employment Contract</div>
+            <div class="mini-sub">Status: Decoded • 3 actions</div>
+          </button>
+          <button type="button" class="recent-mini sample-trigger" data-sample="satbara">
+            <div class="mini-thumb">
+              <div class="mini-doc">
+                <div class="p-line w-80"></div>
+                <div class="p-line w-50"></div>
+                <div class="p-line w-90"></div>
+              </div>
+            </div>
+            <div class="mini-title">Tax Form W-2</div>
+            <div class="mini-sub">Verified • Ready to file</div>
+          </button>
+          <button type="button" class="recent-mini sample-trigger" data-sample="challan">
+            <div class="mini-thumb">
+              <div class="mini-doc">
+                <div class="p-line w-65"></div>
+                <div class="p-line w-80"></div>
+              </div>
+            </div>
+            <div class="mini-title">Traffic e-Challan</div>
+            <div class="mini-sub">Verified • Check portal</div>
           </button>
         </div>
 
-        <div class="sample-strip">
-          <span class="sample-label">Instant Judge Demos:</span>
-          <button type="button" class="btn-chip sample-trigger" data-sample="pmc">PMC Tax Notice</button>
-          <button type="button" class="btn-chip sample-trigger" data-sample="challan">Traffic e-Challan</button>
-          <button type="button" class="btn-chip sample-trigger" data-sample="satbara">7/12 (Bank Boja)</button>
-          <button type="button" class="btn-chip btn-chip-danger sample-trigger" data-sample="scam">Fake Scam SMS</button>
-        </div>
-      </form>
+        <!-- Floating Bottom 4-Icon Tab Bar (Screen 2 only) -->
+        <nav class="bottom-bar" aria-label="Main navigation">
+          <button type="button" class="tab-item active" data-nav="scanner" title="Scan">
+            <span class="tab-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+            </span>
+          </button>
+          <button type="button" class="tab-item" data-nav="results" id="navResultsBtn" disabled title="Decoded">
+            <span class="tab-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+          </button>
+          <button type="button" class="tab-item" data-nav="grievance" id="navGrievanceBtn" disabled title="Grievance / RTI">
+            <span class="tab-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </span>
+          </button>
+          <button type="button" class="tab-item" data-nav="splash" title="About">
+            <span class="tab-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+          </button>
+        </nav>
+      </section>
 
-      <div id="statusBox" class="status-box hidden" role="status"></div>
-    </section>
-
-    <section id="resultsSection" class="results-section hidden">
-      <div id="scamAlertBox" class="card alert-scam hidden no-print" role="alert">
-        <div class="alert-scam-title">🚨 SCAM ALERT — Suspicious Payment Link / UPI Detected</div>
-        <p id="scamReason"></p>
-        <p id="scamLinks" class="scam-links"></p>
-        <p id="scamWarning" class="scam-warning"></p>
-      </div>
-
-      <div id="encumbranceBox" class="card alert-encumbrance hidden no-print" role="alert">
-        <div class="alert-encumbrance-title">⚠️ 7/12 Encumbrance / Lien Red-Flag (इतर हक्क / बोजा)</div>
-        <ul id="encumbranceEntries" class="docs-list"></ul>
-        <p id="encumbranceWarning" class="encumbrance-warning"></p>
-      </div>
-
-      <div class="card result-header-card no-print">
-        <div class="result-meta">
-          <span id="docTypeBadge" class="badge-type"></span>
-          <span id="confidenceBadge" class="badge-confidence"></span>
-        </div>
-        <h2 id="summaryTitle">Plain-Language Summary</h2>
-        <p id="summaryText" class="summary-text"></p>
-
-        <div id="unclearBox" class="alert-warning hidden">
-          <strong>Unclear / Missing Fields:</strong>
-          <span id="unclearList"></span>
-        </div>
-      </div>
-
-      <div class="grid-two no-print">
-        <div class="card">
-          <h3>Key Details</h3>
-          <dl class="kv-list" id="keyFieldsList"></dl>
+      <!-- SCREEN 3: Document Decoding & Guidance Detail View (No bottom bar, exact match) -->
+      <section id="resultsSection" class="screen hidden">
+        <div class="detail-nav no-print">
+          <button type="button" id="backToScannerBtn" class="circle-btn" aria-label="Back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <div class="detail-nav-title" id="detailTopTitle">Form 104-B Decoder</div>
+          <button type="button" id="printTopBtn" class="circle-btn" title="Bookmark">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
         </div>
 
-        <div class="card">
-          <h3>Deadline &amp; Penalty</h3>
-          <div class="source-block">
-            <div class="source-row">
-              <strong>Deadline:</strong>
-              <span id="deadlineDate"></span>
-              <span id="deadlineSource" class="source-tag"></span>
-            </div>
-            <div class="source-row">
-              <strong>Penalty / Consequence:</strong>
-              <p id="penaltyDesc"></p>
-              <span id="penaltySource" class="source-tag"></span>
+        <!-- Scanned Paper Preview Header -->
+        <div class="preview-stage no-print">
+          <span id="confidenceBadge" class="decoded-pill">
+            <span class="dot-green-sm">✓</span> Decoded • Verified
+          </span>
+          <div class="preview-paper-card">
+            <img id="resultThumbImg" class="result-thumb hidden" alt="Scanned notice" />
+            <div id="resultTextThumb" class="result-text-thumb">
+              <div class="thumb-head" id="thumbDocTitle">Official Notice</div>
+              <div class="thumb-line" id="thumbDocRef"></div>
+              <div class="thumb-line muted" id="thumbDocIssuer"></div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="grid-two no-print">
-        <div class="card">
-          <h3>What To Do Next</h3>
-          <ol id="nextStepsList" class="step-list"></ol>
+        <!-- Alerts (only shown when triggered) -->
+        <div id="scamAlertBox" class="alert-scam hidden no-print" role="alert">
+          <strong>🚨 SCAM ALERT — Fake Payment Link / UPI</strong>
+          <p id="scamReason"></p>
+          <p id="scamLinks" class="scam-links"></p>
+          <p id="scamWarning"></p>
         </div>
 
-        <div class="card">
-          <h3>Where To Go &amp; What To Carry</h3>
-          <p class="office-name" id="officeName"></p>
-          <p class="office-link-wrap">
-            Official Portal:
-            <a id="officeLink" href="#" target="_blank" rel="noopener noreferrer"></a>
-          </p>
-          <p id="legalCitation" class="citation-pill"></p>
-          <h4>Documents to Carry</h4>
-          <ul id="docsList" class="docs-list"></ul>
+        <div id="encumbranceBox" class="alert-encumbrance hidden no-print" role="alert">
+          <strong>⚠️ 7/12 Encumbrance / Boja Detected</strong>
+          <ul id="encumbranceEntries" class="tight-list"></ul>
+          <p id="encumbranceWarning"></p>
         </div>
-      </div>
 
-      <div class="card verify-card no-print">
-        <strong>Verification Note:</strong>
-        <span id="verifyNote"></span>
-      </div>
-
-      <div class="card escalation-card">
-        <div class="escalation-header no-print">
-          <div>
-            <h3>Need to dispute or ask for details?</h3>
-            <p id="grievanceSuggestion" class="muted"></p>
-          </div>
-          <div class="escalation-type">
-            <label><input type="radio" name="appType" value="grievance" checked /> Grievance</label>
-            <label><input type="radio" name="appType" value="rti" /> RTI</label>
+        <!-- Editorial Title & Amount -->
+        <div class="detail-hero no-print">
+          <h2 class="detail-serif" id="detailHeroTitle">Official Identification &amp; Filing Form</h2>
+          <div class="amount-row">
+            <span class="amount-green" id="heroAmount">$0.00</span>
+            <span class="slash">/</span>
+            <span class="guidance-pill" id="docTypeBadge">✓ Official Guidance</span>
           </div>
         </div>
 
-        <div class="preset-strip no-print">
-          <span class="sample-label">Quick-Tap Reasons:</span>
-          <button type="button" class="btn-chip preset-chip" data-note="I have already paid this amount earlier. Please verify and update the record.">Already Paid</button>
-          <button type="button" class="btn-chip preset-chip" data-note="The vehicle or property ID on this notice does not match my record.">Wrong ID / Photo</button>
-          <button type="button" class="btn-chip preset-chip" data-note="Please grant a 15-day extension to submit documents and clear dues without penalty.">Request 15-Day Extension</button>
-          <button type="button" class="btn-chip preset-chip" data-note="Please provide certified mutation (फेरफार) status and update the 7/12 entry.">7/12 Mutation / Boja</button>
-        </div>
-
-        <div class="voice-box no-print">
-          <label for="voiceNote">Explain your issue (record 10s audio for Gemini, dictate, or type):</label>
-          <div class="voice-input-row">
-            <textarea
-              id="voiceNote"
-              rows="3"
-              placeholder="E.g., I already paid this property tax last month, or my vehicle was not at this location..."
-            ></textarea>
-            <div class="voice-btns">
-              <button type="button" id="recordAudioBtn" class="btn-mic" title="Record up to 10s audio directly for Gemini">
-                🎙️ Record Audio
-              </button>
-              <button type="button" id="micBtn" class="btn-secondary btn-sm" title="Browser speech-to-text">
-                🗣️ Dictate
-              </button>
-            </div>
+        <!-- 3-Column Metadata Chips -->
+        <div class="meta-grid-3 no-print">
+          <div class="meta-box">
+            <span class="m-lbl">Document Type</span>
+            <span class="m-val" id="metaType">Form 104-B</span>
           </div>
-          <div id="audioStatus" class="audio-status hidden"></div>
+          <div class="meta-box">
+            <span class="m-lbl">Authenticity</span>
+            <span class="m-val" id="metaAuth">Verified</span>
+          </div>
+          <div class="meta-box">
+            <span class="m-lbl">Priority</span>
+            <span class="m-val" id="metaDeadline">High</span>
+          </div>
         </div>
 
-        <button type="button" id="draftGrievanceBtn" class="btn-primary no-print">
-          Draft Grievance / RTI
+        <!-- User Guidance & Action Steps -->
+        <div class="guidance-section no-print">
+          <h3>User Guidance &amp; Action Steps</h3>
+          <div class="guidance-sub">Decoded Instructions &amp; Required Actions</div>
+
+          <ul class="checklist-rows" id="guidanceChecklist"></ul>
+        </div>
+
+        <button type="button" id="toggleReportBtn" class="btn-navy-pill no-print">
+          View Filing Guidance Report
         </button>
 
-        <div id="grievanceResult" class="grievance-result hidden">
-          <div class="grievance-head">
-            <strong id="grievanceSubject"></strong>
-            <div class="grievance-actions no-print">
-              <button type="button" id="copyDraftBtn" class="btn-secondary btn-sm">Copy Draft</button>
-              <button type="button" id="printDraftBtn" class="btn-secondary btn-sm">Print / Save PDF</button>
+        <!-- Expandable Filing Report, Office Portal & Grievance / RTI Drawer -->
+        <div id="escalationDrawer" class="escalation-drawer hidden">
+          <p id="summaryText" class="summary-clean no-print"></p>
+
+          <div id="unclearBox" class="alert-amber hidden no-print">
+            <strong>⚠ Unclear Fields:</strong> <span id="unclearList"></span>
+          </div>
+
+          <div class="portal-citation no-print">
+            <strong>Office:</strong> <span id="officeName"></span><br />
+            <strong>Official Portal:</strong> <a id="officeLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+            <div id="legalCitation" class="citation-small"></div>
+          </div>
+
+          <div class="esc-top no-print">
+            <h3>Draft Grievance / RTI</h3>
+            <div class="esc-radios">
+              <label><input type="radio" name="appType" value="grievance" checked /> Grievance</label>
+              <label><input type="radio" name="appType" value="rti" /> RTI</label>
             </div>
           </div>
-          <p class="muted" id="grievanceAddressedTo"></p>
-          <pre id="grievanceDraftText" class="draft-pre"></pre>
-          <p class="muted" id="grievanceChannel"></p>
-          <p class="verify-small" id="grievanceVerify"></p>
-        </div>
-      </div>
-    </section>
-  </main>
+          <p id="grievanceSuggestion" class="muted-xs no-print"></p>
 
-  <footer class="footer no-print">
-    <div class="container">
-      <p>
-        Official Paper Decoder • Grounded in verified Pune/Maharashtra civic rules (<code>rules.json</code>).
-        Not legal advice — always verify with the concerned office.
-      </p>
+          <div class="pill-strip no-print">
+            <button type="button" class="cat-chip preset-chip" data-note="I have already paid this amount earlier. Please verify and update the record.">Already Paid</button>
+            <button type="button" class="cat-chip preset-chip" data-note="The vehicle or property ID on this notice does not match my record.">Wrong ID</button>
+            <button type="button" class="cat-chip preset-chip" data-note="Please grant a 15-day extension to submit documents and clear dues.">15-Day Extension</button>
+          </div>
+
+          <div class="voice-area no-print">
+            <textarea id="voiceNote" rows="3" placeholder="Speak or type your reason in Marathi, Hindi, or English..."></textarea>
+            <div class="voice-actions">
+              <button type="button" id="recordAudioBtn" class="btn-mic">🎙️ Record Audio (10s)</button>
+              <button type="button" id="micBtn" class="btn-mini">🗣️ Dictate</button>
+            </div>
+            <div id="audioStatus" class="audio-status hidden"></div>
+          </div>
+
+          <button type="button" id="draftGrievanceBtn" class="btn-navy-pill no-print">
+            Generate Formal Letter &rarr;
+          </button>
+
+          <div id="grievanceResult" class="grievance-result hidden">
+            <div class="grievance-head">
+              <strong id="grievanceSubject"></strong>
+              <div class="no-print">
+                <button type="button" id="copyDraftBtn" class="btn-mini">Copy</button>
+                <button type="button" id="printDraftBtn" class="btn-mini">Print PDF</button>
+              </div>
+            </div>
+            <p class="muted-xs" id="grievanceAddressedTo"></p>
+            <pre id="grievanceDraftText" class="draft-pre"></pre>
+            <p class="muted-xs" id="grievanceChannel"></p>
+            <p class="verify-small" id="grievanceVerify"></p>
+          </div>
+        </div>
+      </section>
+
     </div>
-  </footer>
+  </div>
 
   <script src="/app.js"></script>
 </body>

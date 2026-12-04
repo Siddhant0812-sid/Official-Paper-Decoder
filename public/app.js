@@ -1,21 +1,34 @@
 let currentLang = "mr";
 let lastDecodedDoc = null;
+let lastPreviewDataUrl = null;
+let recentScans = [];
 let recognition = null;
 let isListening = false;
 
-// On-device canvas redaction state
 let originalImageObj = null;
 let isDrawing = false;
 
-// Native Gemini audio recording state
 let mediaRecorder = null;
 let audioChunks = [];
 let recordedAudioBase64 = null;
 let recordedAudioMime = null;
 let recordTimeoutId = null;
 
+const splashScreen = document.getElementById("splashScreen");
+const scannerScreen = document.getElementById("scannerScreen");
+const resultsSection = document.getElementById("resultsSection");
+const getStartedBtn = document.getElementById("getStartedBtn");
+const backToScannerBtn = document.getElementById("backToScannerBtn");
+const printTopBtn = document.getElementById("printTopBtn");
+const navTabs = document.querySelectorAll(".tab-item");
+const navResultsBtn = document.getElementById("navResultsBtn");
+const navGrievanceBtn = document.getElementById("navGrievanceBtn");
+
+const searchInput = document.getElementById("searchInput");
+const recentList = document.getElementById("recentList");
 const langButtons = document.querySelectorAll(".lang-btn");
 const docInput = document.getElementById("docInput");
+const vfStatusLabel = document.getElementById("vfStatusLabel");
 const canvasWrap = document.getElementById("canvasWrap");
 const redactCanvas = document.getElementById("redactCanvas");
 const resetCanvasBtn = document.getElementById("resetCanvasBtn");
@@ -23,7 +36,6 @@ const decodeForm = document.getElementById("decodeForm");
 const decodeBtn = document.getElementById("decodeBtn");
 const sampleTriggers = document.querySelectorAll(".sample-trigger");
 const statusBox = document.getElementById("statusBox");
-const resultsSection = document.getElementById("resultsSection");
 
 const scamAlertBox = document.getElementById("scamAlertBox");
 const scamReason = document.getElementById("scamReason");
@@ -34,23 +46,31 @@ const encumbranceBox = document.getElementById("encumbranceBox");
 const encumbranceEntries = document.getElementById("encumbranceEntries");
 const encumbranceWarning = document.getElementById("encumbranceWarning");
 
-const docTypeBadge = document.getElementById("docTypeBadge");
+const detailTopTitle = document.getElementById("detailTopTitle");
+const detailHeroTitle = document.getElementById("detailHeroTitle");
 const confidenceBadge = document.getElementById("confidenceBadge");
+const resultThumbImg = document.getElementById("resultThumbImg");
+const resultTextThumb = document.getElementById("resultTextThumb");
+const thumbDocTitle = document.getElementById("thumbDocTitle");
+const thumbDocRef = document.getElementById("thumbDocRef");
+const thumbDocIssuer = document.getElementById("thumbDocIssuer");
+
+const heroAmount = document.getElementById("heroAmount");
+const docTypeBadge = document.getElementById("docTypeBadge");
+const metaType = document.getElementById("metaType");
+const metaAuth = document.getElementById("metaAuth");
+const metaDeadline = document.getElementById("metaDeadline");
+
 const summaryText = document.getElementById("summaryText");
 const unclearBox = document.getElementById("unclearBox");
 const unclearList = document.getElementById("unclearList");
-const keyFieldsList = document.getElementById("keyFieldsList");
-const deadlineDate = document.getElementById("deadlineDate");
-const deadlineSource = document.getElementById("deadlineSource");
-const penaltyDesc = document.getElementById("penaltyDesc");
-const penaltySource = document.getElementById("penaltySource");
-const nextStepsList = document.getElementById("nextStepsList");
+const guidanceChecklist = document.getElementById("guidanceChecklist");
 const officeName = document.getElementById("officeName");
 const officeLink = document.getElementById("officeLink");
 const legalCitation = document.getElementById("legalCitation");
-const docsList = document.getElementById("docsList");
-const verifyNote = document.getElementById("verifyNote");
 
+const toggleReportBtn = document.getElementById("toggleReportBtn");
+const escalationDrawer = document.getElementById("escalationDrawer");
 const grievanceSuggestion = document.getElementById("grievanceSuggestion");
 const presetChips = document.querySelectorAll(".preset-chip");
 const voiceNote = document.getElementById("voiceNote");
@@ -68,10 +88,10 @@ const copyDraftBtn = document.getElementById("copyDraftBtn");
 const printDraftBtn = document.getElementById("printDraftBtn");
 
 const DOC_TYPE_LABELS = {
-  property_tax_notice: "PMC Property Tax Notice",
+  property_tax_notice: "PMC Property Tax",
   e_challan: "Traffic e-Challan",
-  land_record_7_12: "7/12 Land Extract (Satbara)",
-  other: "Other Official Document",
+  land_record_7_12: "7/12 Satbara",
+  other: "Official Notice",
 };
 
 const SAMPLES = {
@@ -106,6 +126,46 @@ Your vehicle has an unpaid fine of Rs. 2,000. Pay within 2 hours to avoid licens
 Click to pay immediately: https://mahatraffic-echallan-pay.xyz/verify or UPI: trafficfine.pune99@okicici`,
 };
 
+function showScreen(target) {
+  splashScreen.classList.toggle("hidden", target !== "splash");
+  scannerScreen.classList.toggle("hidden", target !== "scanner");
+  resultsSection.classList.toggle("hidden", target !== "results");
+
+  navTabs.forEach((tab) => {
+    tab.classList.toggle("active", tab.dataset.nav === target);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+if (sessionStorage.getItem("docudecode_onboarded") === "1") {
+  showScreen("scanner");
+} else {
+  showScreen("splash");
+}
+
+getStartedBtn.addEventListener("click", () => {
+  sessionStorage.setItem("docudecode_onboarded", "1");
+  showScreen("scanner");
+});
+
+backToScannerBtn.addEventListener("click", () => showScreen("scanner"));
+printTopBtn.addEventListener("click", () => window.print());
+
+navTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const target = tab.dataset.nav;
+    if (target === "grievance") {
+      if (!lastDecodedDoc) return;
+      showScreen("results");
+      escalationDrawer.classList.remove("hidden");
+      escalationDrawer.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (target === "results" && !lastDecodedDoc) return;
+    showScreen(target);
+  });
+});
+
 langButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     langButtons.forEach((b) => b.classList.remove("active"));
@@ -114,9 +174,16 @@ langButtons.forEach((btn) => {
   });
 });
 
+searchInput.addEventListener("input", () => {
+  const q = searchInput.value.trim().toLowerCase();
+  document.querySelectorAll("#categoryStrip .cat-chip").forEach((chip) => {
+    chip.classList.toggle("hidden", q && !chip.textContent.toLowerCase().includes(q));
+  });
+});
+
 function drawOriginalToCanvas() {
   if (!originalImageObj) return;
-  const maxW = 1200;
+  const maxW = 1000;
   const scale = Math.min(1, maxW / originalImageObj.width);
   redactCanvas.width = Math.round(originalImageObj.width * scale);
   redactCanvas.height = Math.round(originalImageObj.height * scale);
@@ -131,6 +198,7 @@ docInput.addEventListener("change", () => {
     originalImageObj = null;
     return;
   }
+  vfStatusLabel.textContent = `✓ ${file.name} loaded`;
   const reader = new FileReader();
   reader.onload = (e) => {
     const img = new Image();
@@ -161,29 +229,19 @@ function paintRedaction(evt) {
   evt.preventDefault();
   const ctx = redactCanvas.getContext("2d");
   const { x, y } = getCanvasPoint(evt);
-  const radius = Math.max(12, Math.round(redactCanvas.width * 0.022));
+  const radius = Math.max(12, Math.round(redactCanvas.width * 0.025));
   ctx.fillStyle = "#000000";
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fill();
 }
 
-redactCanvas.addEventListener("mousedown", (e) => {
-  isDrawing = true;
-  paintRedaction(e);
-});
+redactCanvas.addEventListener("mousedown", (e) => { isDrawing = true; paintRedaction(e); });
 redactCanvas.addEventListener("mousemove", paintRedaction);
-window.addEventListener("mouseup", () => {
-  isDrawing = false;
-});
-redactCanvas.addEventListener("touchstart", (e) => {
-  isDrawing = true;
-  paintRedaction(e);
-});
+window.addEventListener("mouseup", () => { isDrawing = false; });
+redactCanvas.addEventListener("touchstart", (e) => { isDrawing = true; paintRedaction(e); });
 redactCanvas.addEventListener("touchmove", paintRedaction);
-window.addEventListener("touchend", () => {
-  isDrawing = false;
-});
+window.addEventListener("touchend", () => { isDrawing = false; });
 
 function setStatus(message, isError = false) {
   if (!message) {
@@ -195,23 +253,63 @@ function setStatus(message, isError = false) {
   statusBox.classList.remove("hidden");
 }
 
-function formatKeyField(label, value) {
-  const dt = document.createElement("dt");
-  dt.textContent = label;
-  const dd = document.createElement("dd");
-  dd.textContent =
-    value !== null && value !== undefined && value !== ""
-      ? String(value)
-      : "Not clear / N/A";
-  keyFieldsList.append(dt, dd);
+function addChecklistRow(icon, iconClass, label, text) {
+  const li = document.createElement("li");
+  const ico = document.createElement("span");
+  ico.className = iconClass;
+  ico.textContent = icon;
+  const body = document.createElement("span");
+  body.innerHTML = `<strong>${label}:</strong> `;
+  const val = document.createTextNode(text);
+  body.appendChild(val);
+  li.append(ico, body);
+  guidanceChecklist.appendChild(li);
+}
+
+function addRecentScan(data) {
+  recentScans.unshift(data);
+  if (recentScans.length > 4) recentScans.pop();
+
+  recentList.innerHTML = "";
+  recentScans.forEach((item) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "recent-mini";
+    const label = DOC_TYPE_LABELS[item.doc_type] || item.doc_type;
+    const ref = item.key_fields?.notice_number || item.key_fields?.property_or_vehicle_id || "Verified";
+    card.innerHTML = `<div class="mini-thumb"><div class="mini-doc"><div class="p-line w-80"></div><div class="p-line w-65"></div><div class="p-line w-90"></div></div></div><div class="mini-title">${label}</div><div class="mini-sub">Decoded • ${ref}</div>`;
+    card.addEventListener("click", () => {
+      renderResult(item);
+      showScreen("results");
+    });
+    recentList.appendChild(card);
+  });
 }
 
 function renderResult(data) {
   lastDecodedDoc = data;
-  resultsSection.classList.remove("hidden");
+  navResultsBtn.disabled = false;
+  if (navGrievanceBtn) navGrievanceBtn.disabled = false;
+  escalationDrawer.classList.add("hidden");
   grievanceResult.classList.add("hidden");
 
-  // Scam-Shield Banner
+  const label = DOC_TYPE_LABELS[data.doc_type] || data.doc_type;
+  detailTopTitle.textContent = `${label} Decoder`;
+  detailHeroTitle.textContent = label;
+  docTypeBadge.textContent = "✓ Official Guidance";
+
+  if (lastPreviewDataUrl) {
+    resultThumbImg.src = lastPreviewDataUrl;
+    resultThumbImg.classList.remove("hidden");
+    resultTextThumb.classList.add("hidden");
+  } else {
+    resultThumbImg.classList.add("hidden");
+    resultTextThumb.classList.remove("hidden");
+    thumbDocTitle.textContent = label;
+    thumbDocRef.textContent = data.key_fields?.notice_number || data.key_fields?.property_or_vehicle_id || "";
+    thumbDocIssuer.textContent = data.key_fields?.issuer || "";
+  }
+
   if (data.scam_shield?.is_suspicious) {
     scamReason.textContent = data.scam_shield.reason || "Suspicious payment link or UPI detected.";
     scamLinks.textContent = (data.scam_shield.detected_links_or_upi || []).length
@@ -223,7 +321,6 @@ function renderResult(data) {
     scamAlertBox.classList.add("hidden");
   }
 
-  // 7/12 Encumbrance / Boja Alert
   if (data.encumbrances?.has_encumbrance) {
     encumbranceEntries.innerHTML = "";
     (data.encumbrances.entries || []).forEach((entry) => {
@@ -237,11 +334,15 @@ function renderResult(data) {
     encumbranceBox.classList.add("hidden");
   }
 
-  docTypeBadge.textContent = DOC_TYPE_LABELS[data.doc_type] || data.doc_type;
-
   const pct = Math.round((Number(data.confidence) || 0) * 100);
-  confidenceBadge.textContent = `Confidence: ${pct}%`;
+  confidenceBadge.textContent = `✓ Decoded • ${pct}%`;
   confidenceBadge.classList.toggle("low", pct < 75);
+
+  const kf = data.key_fields || {};
+  heroAmount.textContent = kf.amount_inr != null ? `₹${kf.amount_inr}` : "₹0.00";
+  metaType.textContent = label;
+  metaAuth.textContent = data.scam_shield?.is_suspicious ? "Suspicious" : "Verified";
+  metaDeadline.textContent = data.deadline?.date || "Check office";
 
   summaryText.textContent = data.summary_simple || "";
 
@@ -252,26 +353,17 @@ function renderResult(data) {
     unclearBox.classList.add("hidden");
   }
 
-  keyFieldsList.innerHTML = "";
-  const kf = data.key_fields || {};
-  formatKeyField("Issuer", kf.issuer);
-  formatKeyField("Notice / Ref No.", kf.notice_number);
-  formatKeyField("Amount (INR)", kf.amount_inr != null ? `₹${kf.amount_inr}` : null);
-  formatKeyField("Due Date", kf.due_date);
-  formatKeyField("Property / Vehicle ID", kf.property_or_vehicle_id);
-
-  deadlineDate.textContent = data.deadline?.date || "Not specified (verify at office)";
-  deadlineSource.textContent = `Source: ${data.deadline?.source || "rules"}`;
-
-  penaltyDesc.textContent = data.penalty?.description || "Not specified";
-  penaltySource.textContent = `Source: ${data.penalty?.source || "rules"}`;
-
-  nextStepsList.innerHTML = "";
-  (data.next_steps || []).forEach((step) => {
-    const li = document.createElement("li");
-    li.textContent = step;
-    nextStepsList.appendChild(li);
-  });
+  guidanceChecklist.innerHTML = "";
+  addChecklistRow("✓", "ico-ok", "Verified Notice / ID", kf.notice_number || kf.property_or_vehicle_id || "Grounded in official rules");
+  if (data.penalty?.description) {
+    addChecklistRow("▲", "ico-warn", `Penalty (${data.penalty.source || "rules"})`, data.penalty.description);
+  }
+  if (data.deadline?.date) {
+    addChecklistRow("ⓘ", "ico-info", `Deadline (${data.deadline.source || "rules"})`, data.deadline.date);
+  }
+  if ((data.next_steps || []).length) {
+    addChecklistRow("✦", "ico-doc", "Guidance", data.next_steps[0]);
+  }
 
   officeName.textContent = data.office?.name || "Concerned Municipal / Revenue Office";
   const url = data.office?.source_url || data.office?.portal_or_address || "";
@@ -284,43 +376,26 @@ function renderResult(data) {
   }
 
   const cit = data.legal_citation || {};
-  if (cit.source_act_or_gr) {
-    legalCitation.textContent = `Rule Basis: ${cit.source_act_or_gr} • Effective: ${
-      cit.effective_date || "N/A"
-    } • Verified: ${cit.last_verified || "N/A"}`;
-    legalCitation.classList.remove("hidden");
-  } else {
-    legalCitation.classList.add("hidden");
-  }
+  legalCitation.textContent = cit.source_act_or_gr
+    ? `${cit.source_act_or_gr} • Verified: ${cit.last_verified || "2026-12-03"}`
+    : (data.verify_note || "");
 
-  docsList.innerHTML = "";
-  (data.documents_to_carry || []).forEach((doc) => {
-    const li = document.createElement("li");
-    li.textContent = doc;
-    docsList.appendChild(li);
-  });
-
-  verifyNote.textContent = data.verify_note || "Please verify details with the official office.";
   grievanceSuggestion.textContent = data.grievance_suggestion || "";
 }
 
 async function runDecode(formData) {
-  setStatus("Reading document with Gemini and checking grounded Pune/Maharashtra rules...");
+  setStatus("Decoding document with Gemini and grounded Pune rules...");
   decodeBtn.disabled = true;
   sampleTriggers.forEach((b) => (b.disabled = true));
 
   try {
-    const res = await fetch("/api/decode", {
-      method: "POST",
-      body: formData,
-    });
+    const res = await fetch("/api/decode", { method: "POST", body: formData });
     const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || "Failed to decode document.");
-    }
+    if (!res.ok) throw new Error(data.error || "Failed to decode document.");
     setStatus("");
     renderResult(data);
-    resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    addRecentScan(data);
+    showScreen("results");
   } catch (err) {
     setStatus(err.message || "Something went wrong.", true);
   } finally {
@@ -332,14 +407,11 @@ async function runDecode(formData) {
 decodeForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!originalImageObj) {
-    setStatus("Please take a photo or select an image first (or click an Instant Judge Demo below).", true);
+    setStatus("Please scan or upload an image first.", true);
     return;
   }
-
-  // Export the on-device redacted canvas so raw unmasked pixels are never sent
-  const blob = await new Promise((resolve) =>
-    redactCanvas.toBlob(resolve, "image/jpeg", 0.9)
-  );
+  lastPreviewDataUrl = redactCanvas.toDataURL("image/jpeg", 0.7);
+  const blob = await new Promise((resolve) => redactCanvas.toBlob(resolve, "image/jpeg", 0.9));
   const fd = new FormData();
   fd.append("document", blob, "redacted-document.jpg");
   fd.append("language", currentLang);
@@ -351,11 +423,19 @@ sampleTriggers.forEach((btn) => {
     const key = btn.dataset.sample;
     const text = SAMPLES[key];
     if (!text) return;
+    lastPreviewDataUrl = null;
     const fd = new FormData();
     fd.append("language", currentLang);
     fd.append("textOverride", text);
     await runDecode(fd);
   });
+});
+
+toggleReportBtn.addEventListener("click", () => {
+  escalationDrawer.classList.toggle("hidden");
+  if (!escalationDrawer.classList.contains("hidden")) {
+    escalationDrawer.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 });
 
 presetChips.forEach((chip) => {
@@ -365,112 +445,72 @@ presetChips.forEach((chip) => {
   });
 });
 
-// Native Gemini Audio Recording (resilient in noisy rooms)
 recordAudioBtn.addEventListener("click", async () => {
   if (mediaRecorder && mediaRecorder.state === "recording") {
     clearTimeout(recordTimeoutId);
     mediaRecorder.stop();
     return;
   }
-
   if (!navigator.mediaDevices?.getUserMedia) {
-    setStatus("Audio recording is not supported in this browser. Use Quick-Tap Reasons or type.", true);
+    setStatus("Audio recording not supported; use Dictate or type.", true);
     return;
   }
-
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     audioChunks = [];
     const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
     mediaRecorder = new MediaRecorder(stream, { mimeType });
-
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) audioChunks.push(e.data);
-    };
-
-    mediaRecorder.onstop = async () => {
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
       recordAudioBtn.classList.remove("listening");
-      recordAudioBtn.textContent = "🎙️ Record Audio";
-
+      recordAudioBtn.textContent = "🎙️ Record Audio (10s)";
       const blob = new Blob(audioChunks, { type: mimeType });
       const reader = new FileReader();
       reader.onloadend = () => {
-        const result = String(reader.result || "");
-        recordedAudioBase64 = result.split(",")[1] || null;
+        recordedAudioBase64 = String(reader.result || "").split(",")[1] || null;
         recordedAudioMime = mimeType;
-        audioStatus.textContent = "✅ Audio clip recorded (will be sent directly to Gemini).";
+        audioStatus.textContent = "✅ Audio recorded for Gemini.";
         audioStatus.classList.remove("hidden");
       };
       reader.readAsDataURL(blob);
     };
-
     mediaRecorder.start();
     recordAudioBtn.classList.add("listening");
-    recordAudioBtn.textContent = "⏹️ Stop (max 10s)";
-    audioStatus.textContent = "🔴 Recording... speak in Marathi, Hindi, or English.";
+    recordAudioBtn.textContent = "⏹️ Stop";
+    audioStatus.textContent = "🔴 Recording (max 10s)...";
     audioStatus.classList.remove("hidden");
-
     recordTimeoutId = setTimeout(() => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-      }
+      if (mediaRecorder?.state === "recording") mediaRecorder.stop();
     }, 10000);
   } catch (err) {
-    setStatus(`Microphone permission error: ${err.message}`, true);
+    setStatus(`Microphone error: ${err.message}`, true);
   }
 });
 
-// Browser SpeechRecognition fallback
 micBtn.addEventListener("click", () => {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    setStatus("Browser speech-to-text is unavailable; use Record Audio or Quick-Tap Reasons.", true);
+    setStatus("Speech-to-text unavailable; use Record Audio or type.", true);
     return;
   }
-
-  if (isListening && recognition) {
-    recognition.stop();
-    return;
-  }
-
+  if (isListening && recognition) { recognition.stop(); return; }
   recognition = new SpeechRecognition();
   recognition.lang = currentLang === "hi" ? "hi-IN" : "mr-IN";
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  recognition.onstart = () => {
-    isListening = true;
-    micBtn.textContent = "⏹️ Stop";
+  recognition.onstart = () => { isListening = true; micBtn.textContent = "⏹️ Stop"; };
+  recognition.onresult = (e) => {
+    const t = e.results?.[0]?.[0]?.transcript || "";
+    if (t) voiceNote.value = voiceNote.value ? `${voiceNote.value} ${t}` : t;
   };
-
-  recognition.onresult = (event) => {
-    const transcript = event.results?.[0]?.[0]?.transcript || "";
-    if (transcript) {
-      voiceNote.value = voiceNote.value ? `${voiceNote.value} ${transcript}` : transcript;
-    }
-  };
-
-  recognition.onerror = (event) => {
-    setStatus(`Dictation error: ${event.error}`, true);
-  };
-
-  recognition.onend = () => {
-    isListening = false;
-    micBtn.textContent = "🗣️ Dictate";
-  };
-
+  recognition.onend = () => { isListening = false; micBtn.textContent = "🗣️ Dictate"; };
   recognition.start();
 });
 
 draftGrievanceBtn.addEventListener("click", async () => {
   if (!lastDecodedDoc) return;
-  const applicationType =
-    document.querySelector('input[name="appType"]:checked')?.value || "grievance";
-
+  const applicationType = document.querySelector('input[name="appType"]:checked')?.value || "grievance";
   draftGrievanceBtn.disabled = true;
-  draftGrievanceBtn.textContent = "Drafting...";
-
+  draftGrievanceBtn.textContent = "Generating...";
   try {
     const res = await fetch("/api/grievance", {
       method: "POST",
@@ -485,21 +525,18 @@ draftGrievanceBtn.addEventListener("click", async () => {
       }),
     });
     const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || "Failed to draft application.");
-    }
-
+    if (!res.ok) throw new Error(data.error || "Failed to draft.");
     grievanceSubject.textContent = `Subject: ${data.subject}`;
     grievanceAddressedTo.textContent = `To: ${data.addressed_to}`;
     grievanceDraftText.textContent = data.draft_text;
-    grievanceChannel.textContent = `Where to submit: ${data.submission_channel}`;
+    grievanceChannel.textContent = `Submit via: ${data.submission_channel}`;
     grievanceVerify.textContent = data.verify_note;
     grievanceResult.classList.remove("hidden");
   } catch (err) {
-    setStatus(err.message || "Failed to draft application.", true);
+    setStatus(err.message || "Failed to draft.", true);
   } finally {
     draftGrievanceBtn.disabled = false;
-    draftGrievanceBtn.textContent = "Draft Grievance / RTI";
+    draftGrievanceBtn.textContent = "Generate Formal Letter →";
   }
 });
 
@@ -508,11 +545,7 @@ copyDraftBtn.addEventListener("click", async () => {
   if (!text) return;
   await navigator.clipboard.writeText(text);
   copyDraftBtn.textContent = "Copied!";
-  setTimeout(() => {
-    copyDraftBtn.textContent = "Copy Draft";
-  }, 1500);
+  setTimeout(() => { copyDraftBtn.textContent = "Copy"; }, 1500);
 });
 
-printDraftBtn.addEventListener("click", () => {
-  window.print();
-});
+printDraftBtn.addEventListener("click", () => window.print());

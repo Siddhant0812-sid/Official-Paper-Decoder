@@ -1,0 +1,12 @@
+{
+  "name": "Official Paper Decoder",
+  "description": "Civic-tech web app for Pune and Maharashtra citizens to scan official notices (PMC Property Tax, Traffic e-Challan, 7/12 Satbara Extract) and get plain-language Marathi or Hindi action plans with grounded rules, Scam-Shield alerts, and Grievance/RTI drafting.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

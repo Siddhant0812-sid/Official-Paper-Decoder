@@ -55,24 +55,17 @@ Use this document as your **System Context / Prompt** when continuing this proje
 ---
 
 ## 5. Verified Benchmark Results (`npm run eval`)
-Tested on 16 sample notices in `samples/eval-dataset.json` (`gemini-3.5-flash-lite`):
-- **Document Type Accuracy:** 100% (16/16)
-- **Amount Accuracy:** 100% (16/16)
-- **Due Date Accuracy:** 100% (16/16)
-- **Office Grounding:** 100% (16/16)
-- **Targeted Checks:** Verified `encumbrances.has_encumbrance = true` (with `amount_inr = null`) on 7/12 `बोजा` and `scam_shield.is_suspicious = true` on fake `.xyz` / UPI links.
+Tested on **22 sample notices** in `samples/eval-dataset.json` (`gemini-4-hydrogen` + `gemini-3.1-flash-lite` fallback across PMC Property Tax, Traffic e-Challan, 7/12 Satbara, MSEDCL Electricity Bills, and PMC/PCMC Water Tax):
+- **Document Type Accuracy:** 100% (22/22)
+- **Amount Accuracy:** 100% (22/22)
+- **Due Date Accuracy:** 100% (22/22)
+- **Office Grounding:** 100% (22/22)
+- **Scam-Shield & 7/12 Encumbrance Checks:** 100% verified (`has_encumbrance = true` with `amount_inr = null` on `बोजा`; `is_suspicious = true` on `.xyz` / personal UPI links)
 
 ---
 
-## 6. Pending Deployment & Next Steps
-1. Push latest local changes to GitHub (`git add . && git commit -m "..." && git -c http.sslBackend=openssl push -u origin main`).
-2. Link a Google Cloud Billing account to project `gen-lang-client-0532714073` and deploy to Cloud Run:
-   ```bash
-   gcloud run deploy official-paper-decoder \
-     --source . \
-     --region asia-south1 \
-     --allow-unauthenticated \
-     --min-instances 1 \
-     --set-env-vars GEMINI_MODEL=gemini-3.5-flash-lite,GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-   ```
-3. Paste the resulting Cloud Run URL into `WRITEUP.md` and the hackathon submission form.
+## 6. Added Capabilities & Deployment Readiness
+- **AI Civic Auto-Pilot (`lib/agent.js`, `POST /api/agent/run`):** Multi-step Gemini Function-Calling agent over SSE with 6 deterministic tools (link/scam verification, deadline & late-penalty calculation, helpline lookup, `.ics` calendar reminder generator, PII-masked WhatsApp family alert, and auto-drafted Grievance/RTI/Cybercrime letter) plus custom goal input.
+- **Voice Read-Aloud (`POST /api/tts`):** Gemini 3.8 Flash Lite TTS (`audio/wav`) in Marathi, Hindi, and English with browser fallback.
+- **Smart Print/PDF:** Top print button prints a clean 1-page Citizen Action Sheet; letter print button prints only the formal Grievance/RTI letter.
+- **Pending Deployment Step:** Push updates to GitHub and deploy to Google Cloud Run (or share the live AI Studio URL), then paste the live URL into `WRITEUP.md`.

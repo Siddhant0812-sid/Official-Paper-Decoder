@@ -4,11 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Official Paper Decoder</title>
+  <meta name="description" content="Civic-tech web app for Pune and Maharashtra citizens to scan official notices (PMC Property Tax, Traffic e-Challan, 7/12 Satbara Extract) and get plain-language Marathi or Hindi action plans with grounded rules, Scam-Shield alerts, and Grievance/RTI drafting." />
+  <meta property="og:title" content="Official Paper Decoder" />
+  <meta property="og:description" content="Scan Pune and Maharashtra government notices and get instant plain-language Marathi or Hindi action plans grounded in official rules." />
+  <meta name="theme-color" content="#0b192c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DocuDecode" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="device-stage">
     <div class="app-frame">
+      <div id="offlineBanner" class="offline-banner hidden no-print" role="status">
+        <span class="offline-dot"></span> Offline Mode — Cached app &amp; recent scans available
+      </div>
 
       <!-- SCREEN 1: Splash & Onboarding (No bottom bar, exact match) -->
       <section id="splashScreen" class="screen splash-screen no-print">
@@ -61,17 +75,21 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
             <div>
-              <div class="dash-greeting">Good morning, Officer</div>
+              <div class="dash-greeting">Namaskar, Citizen</div>
               <div class="secure-subpill">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Official Decoder • Secure
+                Pune Civic Decoder • Private
               </div>
             </div>
           </div>
           <div class="header-right">
+            <button type="button" id="pwaInstallBtn" class="install-chip hidden" aria-label="Install app">
+              ↓ Install
+            </button>
             <div class="lang-switch" role="group" aria-label="Output language">
               <button type="button" class="lang-btn active" data-lang="mr">MR</button>
               <button type="button" class="lang-btn" data-lang="hi">HI</button>
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
             </div>
             <button type="button" class="circle-btn" id="bellBtn" aria-label="Notifications">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -90,10 +108,12 @@
         </div>
 
         <div class="pill-strip" id="categoryStrip">
-          <button type="button" class="cat-chip sample-trigger" data-sample="pmc">Passports &amp; IDs</button>
-          <button type="button" class="cat-chip sample-trigger" data-sample="satbara">Legal Forms</button>
-          <button type="button" class="cat-chip sample-trigger" data-sample="challan">Tax Forms</button>
-          <button type="button" class="cat-chip sample-trigger" data-sample="scam">Invoices &amp; Receipts</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="pmc">Property Tax</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="challan">e-Challan</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="satbara">7/12 Satbara</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="msedcl">MSEDCL Bill</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="water">Water Tax</button>
+          <button type="button" class="cat-chip sample-trigger" data-sample="scam">Scam Check</button>
         </div>
 
         <div class="sec-row">
@@ -157,8 +177,8 @@
                 <div class="p-line w-90"></div>
               </div>
             </div>
-            <div class="mini-title">Employment Contract</div>
-            <div class="mini-sub">Status: Decoded • 3 actions</div>
+            <div class="mini-title">PMC Property Tax</div>
+            <div class="mini-sub">Kothrud Ward • ₹8,450</div>
           </button>
           <button type="button" class="recent-mini sample-trigger" data-sample="satbara">
             <div class="mini-thumb">
@@ -168,8 +188,8 @@
                 <div class="p-line w-90"></div>
               </div>
             </div>
-            <div class="mini-title">Tax Form W-2</div>
-            <div class="mini-sub">Verified • Ready to file</div>
+            <div class="mini-title">7/12 Satbara Extract</div>
+            <div class="mini-sub">Baner • Boja / Lien check</div>
           </button>
           <button type="button" class="recent-mini sample-trigger" data-sample="challan">
             <div class="mini-thumb">
@@ -179,7 +199,7 @@
               </div>
             </div>
             <div class="mini-title">Traffic e-Challan</div>
-            <div class="mini-sub">Verified • Check portal</div>
+            <div class="mini-sub">Pune City • Check portal</div>
           </button>
         </div>
 
@@ -214,8 +234,8 @@
           <button type="button" id="backToScannerBtn" class="circle-btn" aria-label="Back">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
           </button>
-          <div class="detail-nav-title" id="detailTopTitle">Form 104-B Decoder</div>
-          <button type="button" id="printTopBtn" class="circle-btn" title="Bookmark">
+          <div class="detail-nav-title" id="detailTopTitle">Official Notice Decoder</div>
+          <button type="button" id="printTopBtn" class="circle-btn" title="Print / Save PDF">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
           </button>
         </div>
@@ -250,37 +270,97 @@
         </div>
 
         <!-- Editorial Title & Amount -->
-        <div class="detail-hero no-print">
-          <h2 class="detail-serif" id="detailHeroTitle">Official Identification &amp; Filing Form</h2>
+        <div class="detail-hero print-summary-block">
+          <h2 class="detail-serif" id="detailHeroTitle">Official Civic Notice</h2>
           <div class="amount-row">
-            <span class="amount-green" id="heroAmount">$0.00</span>
+            <span class="amount-green" id="heroAmount">₹0.00</span>
             <span class="slash">/</span>
             <span class="guidance-pill" id="docTypeBadge">✓ Official Guidance</span>
+            <button type="button" id="listenBtn" class="listen-btn no-print" aria-label="Listen to decoded guidance">
+              🔊 Listen
+            </button>
           </div>
         </div>
 
         <!-- 3-Column Metadata Chips -->
-        <div class="meta-grid-3 no-print">
+        <div class="meta-grid-3 print-summary-block">
           <div class="meta-box">
             <span class="m-lbl">Document Type</span>
-            <span class="m-val" id="metaType">Form 104-B</span>
+            <span class="m-val" id="metaType">Official Notice</span>
           </div>
           <div class="meta-box">
             <span class="m-lbl">Authenticity</span>
             <span class="m-val" id="metaAuth">Verified</span>
           </div>
           <div class="meta-box">
-            <span class="m-lbl">Priority</span>
-            <span class="m-val" id="metaDeadline">High</span>
+            <span class="m-lbl">Due Date</span>
+            <span class="m-val" id="metaDeadline">Check office</span>
           </div>
         </div>
 
         <!-- User Guidance & Action Steps -->
-        <div class="guidance-section no-print">
+        <div class="guidance-section print-summary-block">
           <h3>User Guidance &amp; Action Steps</h3>
           <div class="guidance-sub">Decoded Instructions &amp; Required Actions</div>
 
           <ul class="checklist-rows" id="guidanceChecklist"></ul>
+        </div>
+
+        <!-- Autonomous Agentic AI Automation Panel -->
+        <div id="agentPanel" class="agent-card no-print">
+          <div class="agent-head">
+            <div>
+              <div class="agent-title">⚡ AI Civic Auto-Pilot</div>
+              <div class="agent-sub">Autonomously verify links, calculate penalties, create calendar alerts &amp; draft letters</div>
+            </div>
+            <span id="agentUrgencyPill" class="urgency-pill hidden"></span>
+          </div>
+
+          <div class="pill-strip" id="agentGoalStrip">
+            <button type="button" class="cat-chip agent-goal-chip active" data-goal="Run full civic safety verification, deadline and penalty calculation, office helpline lookup, calendar reminder, WhatsApp family summary, and auto-draft a formal letter if helpful.">Full Auto-Pack</button>
+            <button type="button" class="cat-chip agent-goal-chip" data-goal="Verify official links for scam risk, calculate exact deadline urgency and late penalty, and generate a downloadable .ics calendar reminder plus WhatsApp summary.">Safety &amp; Calendar</button>
+            <button type="button" class="cat-chip agent-goal-chip" data-goal="Verify authority details, check urgency, and automatically draft a ready-to-submit formal Grievance or Cybercrime report letter.">Auto-Draft Letter</button>
+          </div>
+
+          <input
+            type="text"
+            id="agentGoalInput"
+            class="agent-goal-input"
+            placeholder="Optional custom goal (e.g. 'Check 5% rebate & draft RTI')..."
+            aria-label="Custom automation goal"
+          />
+
+          <button type="button" id="runAgentBtn" class="btn-agent-pill">
+            ⚡ Run Auto-Pilot Agent
+          </button>
+
+          <div id="agentStatus" class="status-box hidden" role="status"></div>
+
+          <ul id="agentStepsList" class="agent-steps hidden"></ul>
+
+          <div id="agentSummaryBox" class="agent-summary hidden"></div>
+
+          <div id="agentHelpline" class="agent-helpline hidden"></div>
+
+          <div id="agentDeliverables" class="agent-actions hidden">
+            <button type="button" id="downloadIcsBtn" class="btn-deliverable hidden">📅 Save Calendar (.ics)</button>
+            <button type="button" id="copyWhatsappBtn" class="btn-deliverable hidden">💬 Copy WhatsApp Alert</button>
+            <button type="button" id="openAutoDraftBtn" class="btn-deliverable primary hidden">📄 View Auto-Drafted Letter</button>
+          </div>
+        </div>
+
+        <!-- Live Google Maps Nearest Office Finder -->
+        <div id="mapsPanel" class="maps-card no-print">
+          <div class="maps-head">
+            <div>
+              <div class="agent-title">📍 Nearest Official Office</div>
+              <div class="agent-sub">Find live directions via Google Maps</div>
+            </div>
+            <button type="button" id="findOfficesBtn" class="btn-maps-chip">Find Nearby</button>
+          </div>
+          <div id="mapsStatus" class="status-box hidden" role="status"></div>
+          <div id="mapsSummary" class="maps-summary hidden"></div>
+          <div id="mapsLinksList" class="maps-links hidden"></div>
         </div>
 
         <button type="button" id="toggleReportBtn" class="btn-navy-pill no-print">
@@ -293,6 +373,11 @@
 
           <div id="unclearBox" class="alert-amber hidden no-print">
             <strong>⚠ Unclear Fields:</strong> <span id="unclearList"></span>
+          </div>
+
+          <div id="documentsToCarryBox" class="portal-citation hidden no-print">
+            <strong>Documents to Carry:</strong>
+            <ul id="documentsToCarryList" class="tight-list"></ul>
           </div>
 
           <div class="portal-citation no-print">
@@ -325,6 +410,8 @@
             <div id="audioStatus" class="audio-status hidden"></div>
           </div>
 
+          <div id="grievanceStatusBox" class="status-box hidden no-print" role="status"></div>
+
           <button type="button" id="draftGrievanceBtn" class="btn-navy-pill no-print">
             Generate Formal Letter &rarr;
           </button>
@@ -345,6 +432,16 @@
         </div>
       </section>
 
+    </div>
+  </div>
+
+  <!-- iOS Safari Add-to-Home-Screen Guided Modal -->
+  <div id="iosInstallModal" class="ios-modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="iosModalTitle">
+    <div class="ios-modal-card">
+      <h3 id="iosModalTitle">Install DocuDecode on iPhone / iPad</h3>
+      <p>1. Tap the <strong>Share</strong> icon in Safari's toolbar.</p>
+      <p>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+      <button type="button" id="closeIosModalBtn" class="btn-navy-pill">Got it</button>
     </div>
   </div>
 

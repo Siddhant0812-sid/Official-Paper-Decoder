@@ -129,5 +129,75 @@
       "If a name, area, or loan entry needs updating or correction, apply for Mutation (फेरफार) or e-Hakka at the Talathi/Tehsildar office or through Aaple Sarkar."
     ],
     "last_verified": "2026-12-03"
+  },
+  "electricity_bill_msedcl": {
+    "doc_type_label": {
+      "en": "MSEDCL (Mahavitaran) Electricity Bill / Disconnection Notice",
+      "mr": "महावितरण (MSEDCL) वीज बिल / जोडणी खंडित नोटीस",
+      "hi": "महावितरण (MSEDCL) बिजली बिल / कनेक्शन विच्छेदन नोटिस"
+    },
+    "issuer": "Maharashtra State Electricity Distribution Co. Ltd. (MSEDCL / महावितरण)",
+    "authority_designation": "Executive Engineer / Billing Officer, MSEDCL (Mahavitaran) Sub-Division Office, Pune",
+    "source_act_or_gr": "Electricity Act, 2003 (Section 56 — Disconnection Notice) & MERC Electricity Supply Code Regulations, 2021",
+    "effective_date": "2026-04-01",
+    "office": {
+      "name": "MSEDCL (Mahavitaran) Local Sub-Division / Billing Center / Consumer Grievance Redressal Forum (CGRF)",
+      "portal": "https://wss.mahadiscom.in/wss/wss"
+    },
+    "documents_to_carry": [
+      "Copy of the MSEDCL Electricity Bill showing 12-digit Consumer Number (ग्राहक क्रमांक) and Billing Unit (BU)",
+      "Photo of current electricity meter reading with date",
+      "Previous 2–3 paid electricity bill receipts",
+      "Consumer ID proof (masked Aadhaar / PAN)"
+    ],
+    "penalty_rules": [
+      {
+        "text": "Delayed Payment Charges (DPC) and interest apply after the prompt payment / due date as per MERC tariff order.",
+        "source_url": "https://wss.mahadiscom.in/wss/wss"
+      },
+      {
+        "text": "Under Section 56(1) of the Electricity Act, 2003, MSEDCL must provide 15 clear days' written notice before disconnecting supply for non-payment. Never pay via unofficial links or personal UPI IDs claiming 'tonight 9 PM disconnection'.",
+        "source_url": "https://www.mahadiscom.in/"
+      }
+    ],
+    "common_next_steps": [
+      "Verify your 12-digit Consumer Number, Billing Unit (BU), and current units on https://wss.mahadiscom.in/wss/wss or the Mahavitaran app.",
+      "Compare the billed reading with your actual meter display; if correct, pay online before the due date to avoid DPC or disconnection.",
+      "If the bill is abnormally high or average-billed, submit a meter photo and written billing complaint at your MSEDCL Sub-Division office or toll-free 1912 / 19120."
+    ],
+    "last_verified": "2026-12-04"
+  },
+  "water_tax_notice": {
+    "doc_type_label": {
+      "en": "PMC / PCMC Water Tax & Meter Bill Notice",
+      "mr": "पुणे / पिंपरी-चिंचवड पाणीपट्टी बिल / नोटीस",
+      "hi": "पुणे / पिंपरी-चिंचवड जल कर (पानी बिल) नोटिस"
+    },
+    "issuer": "Pune Municipal Corporation (PMC) / Pimpri-Chinchwad Municipal Corporation (PCMC) — Water Supply Department",
+    "authority_designation": "Chief Engineer / Water Tax Assessor, Water Supply Department, PMC / PCMC, Pune",
+    "source_act_or_gr": "Maharashtra Municipal Corporations Act, 1949 & PMC/PCMC Water Supply Bye-Laws",
+    "effective_date": "2026-04-01",
+    "office": {
+      "name": "PMC Water Supply Ward Office / PCMC Water Tax Department / Citizen Facilitation Centre",
+      "portal": "https://watertax.punecorporation.org/"
+    },
+    "documents_to_carry": [
+      "Water Tax Bill / Notice showing Consumer / Connection Number (नळ जोडणी क्रमांक)",
+      "Latest paid water bill receipt and property tax receipt",
+      "Photo of water meter reading (for metered connections)",
+      "Owner / Society authorization letter and masked ID proof"
+    ],
+    "penalty_rules": [
+      {
+        "text": "Late payment penalty/interest is charged on overdue water tax bills as per municipal rules; persistent arrears can result in water connection disconnection and reconnection fees.",
+        "source_url": "https://watertax.punecorporation.org/"
+      }
+    ],
+    "common_next_steps": [
+      "Verify your Water Connection Number (नळ जोडणी क्र.) and arrears on https://watertax.punecorporation.org/ (PMC) or https://www.pcmcindia.gov.in/ (PCMC).",
+      "Pay online through the official municipal portal before the due date and save the receipt.",
+      "If meter reading or slab billing is incorrect, file a correction request with meter photos at your regional Water Supply Ward Office."
+    ],
+    "last_verified": "2026-12-04"
   }
 }

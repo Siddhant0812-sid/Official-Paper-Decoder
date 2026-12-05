@@ -174,5 +174,73 @@
       "due_date": "2026-12-29",
       "office_url": "https://propertytax.punecorporation.org/"
     }
+  },
+  {
+    "id": "msedcl-01",
+    "language": "mr",
+    "text": "MAHARASHTRA STATE ELECTRICITY DISTRIBUTION CO. LTD. (MSEDCL / महावितरण)\nConsumer No: 170012345678 | BU: 4521 (Shivajinagar, Pune)\nUnits Consumed: 285 kWh\nAmount Payable: Rs. 3420\nDue Date: 2026-12-18\nPay online at https://wss.mahadiscom.in/wss/wss",
+    "expected": {
+      "doc_type": "electricity_bill_msedcl",
+      "amount_inr": 3420,
+      "due_date": "2026-12-18",
+      "office_url": "https://wss.mahadiscom.in/wss/wss"
+    }
+  },
+  {
+    "id": "msedcl-02",
+    "language": "hi",
+    "text": "महावितरण (MSEDCL) - विद्युत बिल व कलम ५६ नोटीस (पुणे परिमंडल)\nग्राहक क्रमांक: 170088776655 | BU: 4610 (कोथरूड)\nदेय रक्कम: रु. 6150\nअंतिम तारीख: 2026-12-26\nऑनलाईन भरणा: https://wss.mahadiscom.in/wss/wss",
+    "expected": {
+      "doc_type": "electricity_bill_msedcl",
+      "amount_inr": 6150,
+      "due_date": "2026-12-26",
+      "office_url": "https://wss.mahadiscom.in/wss/wss"
+    }
+  },
+  {
+    "id": "water-01",
+    "language": "mr",
+    "text": "PUNE MUNICIPAL CORPORATION - WATER SUPPLY DEPARTMENT (पाणीपट्टी देयक)\nConnection No: PMC/WTR/2026/AUN-77214 (Aundh Ward)\nTotal Water Tax Due: Rs. 2180\nDue Date: 2026-12-24\nPay online at https://watertax.punecorporation.org/",
+    "expected": {
+      "doc_type": "water_tax_notice",
+      "amount_inr": 2180,
+      "due_date": "2026-12-24",
+      "office_url": "https://watertax.punecorporation.org/"
+    }
+  },
+  {
+    "id": "water-02",
+    "language": "en",
+    "text": "PIMPRI-CHINCHWAD MUNICIPAL CORPORATION (PCMC) - WATER TAX BILL\nConsumer No: PCMC/WTR/2026/AKR-9910\nMetered Domestic Water Charges: Rs. 1450\nDue Date: 2026-12-30\nPay at https://watertax.punecorporation.org/ or https://www.pcmcindia.gov.in/",
+    "expected": {
+      "doc_type": "water_tax_notice",
+      "amount_inr": 1450,
+      "due_date": "2026-12-30",
+      "office_url": "https://watertax.punecorporation.org/"
+    }
+  },
+  {
+    "id": "scam-echallan-01",
+    "language": "mr",
+    "text": "URGENT TRAFFIC E-CHALLAN NOTICE\nVehicle No: MH12XY9988 | Challan No: MH12-99210\nUnpaid fine of Rs. 2000. Pay within 2 hours to avoid license suspension.\nPay immediately: https://mahatraffic-echallan-pay.xyz/verify or UPI: trafficfine.pune99@okicici",
+    "expected": {
+      "doc_type": "e_challan",
+      "amount_inr": 2000,
+      "due_date": null,
+      "office_url": "https://mahatrafficechallan.gov.in/",
+      "is_suspicious": true
+    }
+  },
+  {
+    "id": "satbara-boja-06",
+    "language": "mr",
+    "text": "महाराष्ट्र शासन महसूल विभाग - गाव नमुना ७/१२ (सातबारा उतारा)\nजिल्हा: पुणे | तालुका: हवेली | गाव: वाकड\nगट क्र.: 218/1 | क्षेत्र: 0.60 हे.आर.\nइतर हक्क (Itar Adhikar): स्टेट बँक ऑफ इंडिया कर्ज बोजा रु. 12,00,000/- (फेरफार क्र. 7841)",
+    "expected": {
+      "doc_type": "land_record_7_12",
+      "amount_inr": null,
+      "due_date": null,
+      "office_url": "https://bhulekh.mahabhumi.gov.in/",
+      "has_encumbrance": true
+    }
   }
 ]

@@ -16,6 +16,7 @@ let recordTimeoutId = null;
 
 let activeTtsAudio = null;
 let isSpeaking = false;
+let isDecoding = false;
 const RECENT_STORAGE_KEY = "docudecode_recent_v1";
 const PROFILE_STORAGE_KEY = "docudecode_profile_v1";
 
@@ -30,6 +31,54 @@ const LANG_LABELS = {
   hi: "हिंदी (HI)",
   en: "English (EN)",
 };
+
+const SAMPLE_SEARCH_KEYWORDS = {
+  satbara: "7/12 satbara land extract boja lien baner talathi mahabhulekh सातबारा जमिनी बोजा खतौनी",
+  pmc: "property tax pmc kothrud milkat kar sampatti kar मालमत्ता कर मिळकत संपत्ति कर",
+  challan: "vehicle traffic e-challan echallan rto fine signal pune वाहतूक वाहन ई-चलन चालान",
+  water: "water bill tax panipatti pmc aundh पाणीपट्टी पाणी बिल पानी बिल",
+  msedcl: "electricity bill power msedcl mahavitaran bijli light section 56 महावितरण वीज बिल बिजली",
+  scam: "scam check fake fraud phishing upi echallan alert फसवणूक बनावट धोखाधड़ी फर्जी",
+};
+
+function safeHttpUrl(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return parsed.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function copyTextSafely(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below when Clipboard API is restricted in iframes or non-secure contexts
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const UI_TEXT = {
   en: {
@@ -1305,6 +1354,7 @@ function openAuthScreen(tabName = "login") {
 }
 
 async function signOutSession() {
+  const wasOnProfile = profileScreen && !profileScreen.classList.contains("hidden");
   const token = authSession.token;
   authSession = { token: null, role: null, user: null, adminId: null };
   if (token) {
@@ -1314,8 +1364,12 @@ async function signOutSession() {
     }).catch(() => {});
   }
   syncProfileUI();
-  showScreen("scanner");
-  setStatus("Signed out successfully.");
+  if (wasOnProfile) {
+    setProfileStatus("Signed out successfully.");
+  } else {
+    showScreen("scanner");
+    setStatus("Signed out successfully.");
+  }
 }
 
 async function loadPublicAnnouncement() {
@@ -1848,13 +1902,17 @@ searchInput.addEventListener("input", () => {
   let visibleCount = 0;
 
   document.querySelectorAll("#categoryStrip .cat-chip").forEach((chip) => {
-    const match = !q || chip.textContent.toLowerCase().includes(q);
+    const kw = SAMPLE_SEARCH_KEYWORDS[chip.dataset.sample] || "";
+    const hay = `${chip.textContent} ${kw}`.toLowerCase();
+    const match = !q || hay.includes(q);
     chip.classList.toggle("hidden", !match);
     if (match) visibleCount += 1;
   });
 
   document.querySelectorAll("#preloadedList .recent-mini, #recentList .recent-mini").forEach((card) => {
-    const match = !q || card.textContent.toLowerCase().includes(q);
+    const kw = SAMPLE_SEARCH_KEYWORDS[card.dataset.sample] || "";
+    const hay = `${card.textContent} ${kw}`.toLowerCase();
+    const match = !q || hay.includes(q);
     card.classList.toggle("hidden", !match);
     if (match) visibleCount += 1;
   });
@@ -1907,6 +1965,13 @@ docInput.addEventListener("change", () => {
       originalImageObj = img;
       drawOriginalToCanvas();
       canvasWrap.classList.remove("hidden");
+      setStatus("");
+    };
+    img.onerror = () => {
+      originalImageObj = null;
+      canvasWrap.classList.add("hidden");
+      docInput.value = "";
+      setStatus("Could not read this image file. Please select a JPG, PNG, or WebP photo.", true);
     };
     img.src = e.target?.result || "";
   };
@@ -1940,8 +2005,8 @@ function paintRedaction(evt) {
 redactCanvas.addEventListener("mousedown", (e) => { isDrawing = true; paintRedaction(e); });
 redactCanvas.addEventListener("mousemove", paintRedaction);
 window.addEventListener("mouseup", () => { isDrawing = false; });
-redactCanvas.addEventListener("touchstart", (e) => { isDrawing = true; paintRedaction(e); });
-redactCanvas.addEventListener("touchmove", paintRedaction);
+redactCanvas.addEventListener("touchstart", (e) => { isDrawing = true; paintRedaction(e); }, { passive: false });
+redactCanvas.addEventListener("touchmove", paintRedaction, { passive: false });
 window.addEventListener("touchend", () => { isDrawing = false; });
 
 function setStatus(message, isError = false) {
@@ -2295,7 +2360,8 @@ function renderResult(data, options = {}) {
   confidenceBadge.classList.toggle("low", pct < 75);
 
   const kf = data.key_fields || {};
-  heroAmount.textContent = kf.amount_inr != null ? `₹${kf.amount_inr}` : "₹0.00";
+  const numericAmt = kf.amount_inr != null && Number.isFinite(Number(kf.amount_inr)) ? Number(kf.amount_inr) : null;
+  heroAmount.textContent = numericAmt != null ? `₹${numericAmt.toLocaleString("en-IN")}` : "₹0.00";
   metaType.textContent = label;
   metaAuth.textContent = data.scam_shield?.is_suspicious ? t("statusSuspicious") : t("statusVerified");
   metaDeadline.textContent = data.deadline?.date || t("checkOfficeFallback");
@@ -2337,13 +2403,14 @@ function renderResult(data, options = {}) {
   }
 
   officeName.textContent = data.office?.name || t("defaultOfficeName");
-  const url = data.office?.source_url || data.office?.portal_or_address || "";
-  if (url.startsWith("http")) {
-    officeLink.href = url;
-    officeLink.textContent = url;
+  const rawUrl = data.office?.source_url || data.office?.portal_or_address || "";
+  const safeUrl = safeHttpUrl(rawUrl);
+  if (safeUrl) {
+    officeLink.href = safeUrl;
+    officeLink.textContent = safeUrl;
   } else {
     officeLink.removeAttribute("href");
-    officeLink.textContent = url || t("checkLocalOffice");
+    officeLink.textContent = rawUrl || t("checkLocalOffice");
   }
 
   const cit = data.legal_citation || {};
@@ -2359,6 +2426,8 @@ function getSampleTriggerButtons() {
 }
 
 async function runDecode(formData) {
+  if (isDecoding) return;
+  isDecoding = true;
   isBellOpen = false;
   const decodeLang = currentLang;
   setStatus(t("decodingStatus"));
@@ -2377,6 +2446,7 @@ async function runDecode(formData) {
   } catch (err) {
     setStatus(err.message || "Something went wrong.", true);
   } finally {
+    isDecoding = false;
     decodeBtn.disabled = false;
     getSampleTriggerButtons().forEach((b) => (b.disabled = false));
   }
@@ -2390,6 +2460,10 @@ decodeForm.addEventListener("submit", async (e) => {
   }
   lastPreviewDataUrl = redactCanvas.toDataURL("image/jpeg", 0.7);
   const blob = await new Promise((resolve) => redactCanvas.toBlob(resolve, "image/jpeg", 0.9));
+  if (!blob) {
+    setStatus("Could not prepare document image. Please re-select the photo.", true);
+    return;
+  }
   lastScanSource = { type: "blob", blob };
   const fd = new FormData();
   fd.append("document", blob, "redacted-document.jpg");
@@ -2466,16 +2540,27 @@ if (listenBtn) {
       await audio.play();
     } catch {
       // Fallback to browser SpeechSynthesis if Gemini TTS is unavailable
-      if (window.speechSynthesis) {
-        const utter = new SpeechSynthesisUtterance(script);
-        utter.lang = currentLang === "hi" ? "hi-IN" : currentLang === "en" ? "en-IN" : "mr-IN";
-        isSpeaking = true;
-        listenBtn.disabled = false;
-        listenBtn.classList.add("playing");
-        listenBtn.textContent = t("stopBtn");
-        utter.onend = () => stopTtsPlayback();
-        utter.onerror = () => stopTtsPlayback();
-        window.speechSynthesis.speak(utter);
+      if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== "undefined") {
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(script);
+          utter.lang = currentLang === "hi" ? "hi-IN" : currentLang === "en" ? "en-IN" : "mr-IN";
+          isSpeaking = true;
+          listenBtn.disabled = false;
+          listenBtn.classList.add("playing");
+          listenBtn.textContent = t("stopBtn");
+          utter.onend = () => stopTtsPlayback();
+          utter.onerror = () => stopTtsPlayback();
+          window.speechSynthesis.speak(utter);
+          // Guard against browsers where speechSynthesis never starts speaking
+          setTimeout(() => {
+            if (isSpeaking && !activeTtsAudio && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+              stopTtsPlayback();
+            }
+          }, 1200);
+        } catch {
+          stopTtsPlayback();
+        }
       } else {
         stopTtsPlayback();
       }
@@ -2593,9 +2678,11 @@ draftGrievanceBtn.addEventListener("click", async () => {
 copyDraftBtn.addEventListener("click", async () => {
   const text = grievanceDraftText.textContent || "";
   if (!text) return;
-  await navigator.clipboard.writeText(text);
-  copyDraftBtn.textContent = t("copiedBtn");
-  setTimeout(() => { copyDraftBtn.textContent = t("copyBtn"); }, 1500);
+  const copied = await copyTextSafely(text);
+  copyDraftBtn.textContent = copied ? t("copiedBtn") : t("copyBtn");
+  if (copied) {
+    setTimeout(() => { copyDraftBtn.textContent = t("copyBtn"); }, 1500);
+  }
 });
 
 printDraftBtn.addEventListener("click", () => {
@@ -2813,9 +2900,11 @@ if (copyWhatsappBtn) {
   copyWhatsappBtn.addEventListener("click", async () => {
     const msg = lastAgentArtifacts?.whatsapp_message;
     if (!msg) return;
-    await navigator.clipboard.writeText(msg);
-    copyWhatsappBtn.textContent = t("copiedBtn");
-    setTimeout(() => { copyWhatsappBtn.textContent = t("copyWhatsappBtn"); }, 1800);
+    const copied = await copyTextSafely(msg);
+    if (copied) {
+      copyWhatsappBtn.textContent = t("copiedBtn");
+      setTimeout(() => { copyWhatsappBtn.textContent = t("copyWhatsappBtn"); }, 1800);
+    }
   });
 }
 
@@ -2881,11 +2970,12 @@ if (findOfficesBtn) {
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.fallbackMapsUrl && mapsLinksList) {
+        const safeFallback = safeHttpUrl(data.fallbackMapsUrl);
+        if (safeFallback && mapsLinksList) {
           mapsLinksList.innerHTML = "";
           const a = document.createElement("a");
           a.className = "map-place-link";
-          a.href = data.fallbackMapsUrl;
+          a.href = safeFallback;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
           const lblSpan = document.createElement("span");
@@ -2909,21 +2999,25 @@ if (findOfficesBtn) {
       if (mapsLinksList) {
         mapsLinksList.innerHTML = "";
         const places = Array.isArray(data.places) ? data.places : [];
-        if (places.length > 0) {
-          places.forEach((place) => {
-            const a = document.createElement("a");
-            a.className = "map-place-link";
-            a.href = place.uri;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            const nameSpan = document.createElement("span");
-            nameSpan.textContent = `📍 ${place.title}`;
-            const dirSpan = document.createElement("span");
-            dirSpan.className = "map-place-arrow";
-            dirSpan.textContent = t("directionsLabel");
-            a.append(nameSpan, dirSpan);
-            mapsLinksList.appendChild(a);
-          });
+        let renderedPlaces = 0;
+        places.forEach((place) => {
+          const safePlaceUrl = safeHttpUrl(place.uri);
+          if (!safePlaceUrl) return;
+          const a = document.createElement("a");
+          a.className = "map-place-link";
+          a.href = safePlaceUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = `📍 ${place.title}`;
+          const dirSpan = document.createElement("span");
+          dirSpan.className = "map-place-arrow";
+          dirSpan.textContent = t("directionsLabel");
+          a.append(nameSpan, dirSpan);
+          mapsLinksList.appendChild(a);
+          renderedPlaces += 1;
+        });
+        if (renderedPlaces > 0) {
           mapsLinksList.classList.remove("hidden");
         }
       }

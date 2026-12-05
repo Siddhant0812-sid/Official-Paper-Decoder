@@ -45,6 +45,28 @@ function parseLanguage(value) {
   return "mr";
 }
 
+function formatApiError(err, fallback) {
+  const status = err?.status || err?.statusCode;
+  const raw = String(err?.message || "").trim();
+  if (status === 429 || raw.includes("RESOURCE_EXHAUSTED") || raw.includes("quota")) {
+    return {
+      status: 429,
+      message: "AI service rate limit reached. Please wait a moment and try again.",
+    };
+  }
+  if (status === 503 || raw.includes("UNAVAILABLE") || raw.includes("overloaded")) {
+    return {
+      status: 503,
+      message: "AI service is temporarily busy. Please try again in a few seconds.",
+    };
+  }
+  // Never expose raw nested JSON dumps from upstream SDKs to the browser UI
+  if (!raw || raw.startsWith("{") || raw.length > 220) {
+    return { status: 500, message: fallback };
+  }
+  return { status: status >= 400 && status < 600 ? status : 500, message: raw };
+}
+
 // Keep uploaded images strictly in memory; never write them to disk.
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -201,7 +223,8 @@ app.delete("/api/admin/users/:id", requireAdmin, (req, res) => {
 app.post("/api/decode", upload.single("document"), async (req, res) => {
   try {
     const language = parseLanguage(req.body?.language);
-    const textOverride = req.body?.textOverride || null;
+    const rawOverride = typeof req.body?.textOverride === "string" ? req.body.textOverride.trim() : null;
+    const textOverride = rawOverride ? rawOverride.slice(0, 15000) : null;
 
     if (!req.file && !textOverride) {
       return res.status(400).json({ error: "Please upload a document photo." });
@@ -231,9 +254,8 @@ app.post("/api/decode", upload.single("document"), async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error("Decode error:", err?.message || err);
-    res.status(500).json({
-      error: err?.message || "Failed to decode document.",
-    });
+    const formatted = formatApiError(err, "Failed to decode document. Please try again.");
+    res.status(formatted.status).json({ error: formatted.message });
   }
 });
 
@@ -251,9 +273,8 @@ app.post("/api/translate-doc", async (req, res) => {
     res.json(translated);
   } catch (err) {
     console.error("Translate doc error:", err?.message || err);
-    res.status(500).json({
-      error: err?.message || "Failed to translate decoded guidance.",
-    });
+    const formatted = formatApiError(err, "Failed to translate decoded guidance. Please try again.");
+    res.status(formatted.status).json({ error: formatted.message });
   }
 });
 
@@ -267,15 +288,19 @@ app.post("/api/grievance", async (req, res) => {
       language,
       applicationType,
     } = req.body || {};
-    if (!decodedDoc) {
+    if (!decodedDoc || typeof decodedDoc !== "object") {
       return res.status(400).json({ error: "Missing decodedDoc payload." });
     }
+    if (typeof audioBase64 === "string" && audioBase64.length > 7_000_000) {
+      return res.status(400).json({ error: "Audio note is too large. Please keep recordings under 10 seconds." });
+    }
 
+    const safeVoiceNote = typeof userVoiceNote === "string" ? userVoiceNote.slice(0, 4000) : "";
     const result = await draftGrievance({
       decodedDoc,
-      userVoiceNote: userVoiceNote || "",
-      audioBase64: audioBase64 || null,
-      audioMimeType: audioMimeType || null,
+      userVoiceNote: safeVoiceNote,
+      audioBase64: typeof audioBase64 === "string" ? audioBase64 : null,
+      audioMimeType: typeof audioMimeType === "string" ? audioMimeType : null,
       language: parseLanguage(language),
       applicationType: applicationType === "rti" ? "rti" : "grievance",
     });
@@ -288,9 +313,8 @@ app.post("/api/grievance", async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error("Grievance draft error:", err?.message || err);
-    res.status(500).json({
-      error: err?.message || "Failed to draft application.",
-    });
+    const formatted = formatApiError(err, "Failed to draft application. Please try again.");
+    res.status(formatted.status).json({ error: formatted.message });
   }
 });
 
@@ -302,16 +326,15 @@ app.post("/api/tts", async (req, res) => {
     }
 
     const audio = await synthesizeGuidanceAudio({
-      text: String(text),
+      text: String(text).slice(0, 1200),
       language: parseLanguage(language),
     });
 
     res.json(audio);
   } catch (err) {
     console.error("TTS error:", err?.message || err);
-    res.status(500).json({
-      error: err?.message || "Failed to generate voice audio.",
-    });
+    const formatted = formatApiError(err, "Voice audio is temporarily unavailable.");
+    res.status(formatted.status).json({ error: formatted.message });
   }
 });
 
@@ -339,7 +362,7 @@ app.post("/api/agent/run", async (req, res) => {
       decodedDoc,
       goal:
         typeof goal === "string" && goal.trim()
-          ? goal.trim()
+          ? goal.trim().slice(0, 500)
           : "Run full civic safety verification, deadline/penalty check, calendar reminder, WhatsApp family summary, and auto-draft an escalation letter if helpful.",
       language: parseLanguage(language),
       onEvent: sendEvent,
@@ -357,15 +380,16 @@ app.post("/api/agent/run", async (req, res) => {
     }
   } catch (err) {
     console.error("Agent automation error:", err?.message || err);
+    const formatted = formatApiError(err, "Agent automation failed. Please try again.");
     if (useSse) {
       sendEvent({
         type: "error",
-        error: err?.message || "Agent automation failed.",
+        error: formatted.message,
       });
       if (!res.writableEnded) res.end();
     } else {
-      res.status(500).json({
-        error: err?.message || "Agent automation failed.",
+      res.status(formatted.status).json({
+        error: formatted.message,
       });
     }
   }

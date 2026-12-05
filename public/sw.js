@@ -1,9 +1,9 @@
-const CACHE_NAME = "docudecode-shell-v1";
+const CACHE_NAME = "docudecode-shell-v8";
 const APP_SHELL = [
   "/",
   "/index.html",
-  "/styles.css",
-  "/app.js",
+  "/styles.css?v=8",
+  "/app.js?v=8",
   "/manifest.json",
   "/icon.svg",
   "/pwa-192x192.png",
@@ -34,26 +34,41 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache dynamic AI or health endpoints except grounded /api/rules
-  if (url.pathname.startsWith("/api/") && url.pathname !== "/api/rules") {
+  // Never cache dynamic AI, auth, admin, health, or large media endpoints except grounded /api/rules
+  if ((url.pathname.startsWith("/api/") && url.pathname !== "/api/rules") || url.pathname.endsWith(".mp4")) {
     return;
   }
 
-  // Network-first for HTML navigations and /api/rules so updates appear immediately
-  if (request.mode === "navigate" || url.pathname === "/api/rules") {
+  // Network-first for HTML, CSS, JS, manifest, and /api/rules so UI & auth updates appear immediately
+  const isCoreAsset =
+    request.mode === "navigate" ||
+    url.pathname === "/" ||
+    url.pathname === "/index.html" ||
+    url.pathname === "/styles.css" ||
+    url.pathname === "/app.js" ||
+    url.pathname === "/manifest.json" ||
+    url.pathname === "/api/rules";
+
+  if (isCoreAsset) {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
           return res;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match("/index.html")))
+        .catch(() =>
+          caches.match(request).then((cached) =>
+            cached || (request.mode === "navigate" ? caches.match("/index.html") : undefined)
+          )
+        )
     );
     return;
   }
 
-  // Cache-first with background refresh for static shell assets
+  // Cache-first with background refresh for static icons/images
   event.respondWith(
     caches.match(request).then((cached) => {
       const networkFetch = fetch(request)

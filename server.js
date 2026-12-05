@@ -10,8 +10,30 @@ import {
   getActiveModel,
   loadRules,
   synthesizeGuidanceAudio,
+  translateDecodedDocument,
 } from "./lib/decoder.js";
 import { runCivicAgent } from "./lib/agent.js";
+import {
+  claimFirstRunAdmin,
+  deleteCitizenById,
+  extractBearerToken,
+  getAdminOverview,
+  getAdminSetupStatus,
+  getPublicAnnouncement,
+  getSessionIdentity,
+  loginAdmin,
+  loginCitizen,
+  markRuleVerified,
+  recordAgentMetric,
+  recordDecodeMetric,
+  recordGrievanceMetric,
+  registerCitizen,
+  requireAdmin,
+  requireCitizen,
+  revokeSessionToken,
+  setPublicAnnouncement,
+  updateCitizenProfile,
+} from "./lib/auth.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -44,7 +66,15 @@ const upload = multer({
 });
 
 app.use(express.json({ limit: "6mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(
+  express.static(path.join(__dirname, "public"), {
+    setHeaders(res, filePath) {
+      if (/\.(html|css|js)$/.test(filePath)) {
+        res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      }
+    },
+  })
+);
 
 app.get("/health", (_req, res) => {
   res.json({
@@ -61,6 +91,111 @@ app.get("/api/rules", (_req, res) => {
   } catch (err) {
     res.status(500).json({ error: "Failed to load rules.json" });
   }
+});
+
+app.get("/api/announcement", (_req, res) => {
+  res.json(getPublicAnnouncement());
+});
+
+/* ---- Citizen Auth Endpoints ---- */
+app.post("/api/auth/register", (req, res) => {
+  const { name, email, password, ward, language } = req.body || {};
+  const result = registerCitizen({ name, email, password, ward, language });
+  if (result.error) {
+    return res.status(result.status || 400).json({ error: result.error });
+  }
+  res.status(201).json(result);
+});
+
+app.post("/api/auth/login", (req, res) => {
+  const { email, password } = req.body || {};
+  const result = loginCitizen({ email, password, clientIp: req.ip });
+  if (result.needsAdminSetup) {
+    return res.status(202).json(result);
+  }
+  if (result.error) {
+    return res.status(result.status || 401).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+app.post("/api/auth/logout", (req, res) => {
+  const token = extractBearerToken(req);
+  if (token) revokeSessionToken(token);
+  res.json({ ok: true });
+});
+
+app.get("/api/auth/me", (req, res) => {
+  const identity = getSessionIdentity(req);
+  if (!identity) {
+    return res.status(401).json({ error: "Not signed in." });
+  }
+  if (identity.role === "admin") {
+    return res.json({ role: "admin", adminId: identity.adminId });
+  }
+  return res.json({ role: "citizen", user: identity.user });
+});
+
+app.put("/api/auth/profile", requireCitizen, (req, res) => {
+  const { name, ward, language } = req.body || {};
+  const result = updateCitizenProfile(req.identity.user.id, { name, ward, language });
+  if (result.error) {
+    return res.status(result.status || 400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+/* ---- Separate Admin Auth & Management Endpoints ---- */
+app.get("/api/admin/status", (_req, res) => {
+  res.json(getAdminSetupStatus());
+});
+
+app.post("/api/admin/setup", (req, res) => {
+  const { adminId, passcode } = req.body || {};
+  const result = claimFirstRunAdmin({ adminId, passcode });
+  if (result.error) {
+    return res.status(result.status || 400).json({ error: result.error });
+  }
+  res.status(201).json(result);
+});
+
+app.post("/api/admin/login", (req, res) => {
+  const { adminId, passcode } = req.body || {};
+  const result = loginAdmin({ adminId, passcode, clientIp: req.ip });
+  if (result.error) {
+    return res.status(result.status || 401).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+app.get("/api/admin/overview", requireAdmin, (_req, res) => {
+  try {
+    res.json(getAdminOverview(loadRules()));
+  } catch (err) {
+    res.status(500).json({ error: "Failed to load admin overview." });
+  }
+});
+
+app.post("/api/admin/announcement", requireAdmin, (req, res) => {
+  const { announcement } = req.body || {};
+  res.json(setPublicAnnouncement(announcement));
+});
+
+app.post("/api/admin/rules/verify", requireAdmin, (req, res) => {
+  const { ruleKey } = req.body || {};
+  const result = markRuleVerified(ruleKey, loadRules());
+  if (result.error) {
+    return res.status(result.status || 400).json({ error: result.error });
+  }
+  res.json(result);
+});
+
+app.delete("/api/admin/users/:id", requireAdmin, (req, res) => {
+  const result = deleteCitizenById(req.params.id);
+  if (result.error) {
+    return res.status(result.status || 404).json({ error: result.error });
+  }
+  res.json(result);
 });
 
 app.post("/api/decode", upload.single("document"), async (req, res) => {
@@ -87,11 +222,37 @@ app.post("/api/decode", upload.single("document"), async (req, res) => {
       req.file.buffer = Buffer.alloc(0);
     }
 
+    recordDecodeMetric({
+      docType: result?.doc_type,
+      language,
+      isSuspicious: Boolean(result?.scam_shield?.is_suspicious),
+    });
+
     res.json(result);
   } catch (err) {
     console.error("Decode error:", err?.message || err);
     res.status(500).json({
       error: err?.message || "Failed to decode document.",
+    });
+  }
+});
+
+app.post("/api/translate-doc", async (req, res) => {
+  try {
+    const { decodedDoc, language } = req.body || {};
+    if (!decodedDoc || typeof decodedDoc !== "object") {
+      return res.status(400).json({ error: "Missing decodedDoc payload." });
+    }
+    const normLang = parseLanguage(language);
+    const translated = await translateDecodedDocument({
+      decodedDoc,
+      language: normLang,
+    });
+    res.json(translated);
+  } catch (err) {
+    console.error("Translate doc error:", err?.message || err);
+    res.status(500).json({
+      error: err?.message || "Failed to translate decoded guidance.",
     });
   }
 });
@@ -117,6 +278,11 @@ app.post("/api/grievance", async (req, res) => {
       audioMimeType: audioMimeType || null,
       language: parseLanguage(language),
       applicationType: applicationType === "rti" ? "rti" : "grievance",
+    });
+
+    recordGrievanceMetric({
+      applicationType: applicationType === "rti" ? "rti" : "grievance",
+      language: parseLanguage(language),
     });
 
     res.json(result);
@@ -177,6 +343,11 @@ app.post("/api/agent/run", async (req, res) => {
           : "Run full civic safety verification, deadline/penalty check, calendar reminder, WhatsApp family summary, and auto-draft an escalation letter if helpful.",
       language: parseLanguage(language),
       onEvent: sendEvent,
+    });
+
+    recordAgentMetric({
+      docType: decodedDoc?.doc_type,
+      language: parseLanguage(language),
     });
 
     if (useSse) {
